@@ -1,0 +1,5542 @@
+State 62 conflicts: 1 shift/reduce
+State 63 conflicts: 1 shift/reduce
+State 76 conflicts: 1 shift/reduce
+State 79 conflicts: 1 shift/reduce
+State 124 conflicts: 1 shift/reduce
+State 125 conflicts: 1 shift/reduce
+State 126 conflicts: 2 shift/reduce
+State 127 conflicts: 4 shift/reduce
+State 128 conflicts: 3 shift/reduce
+State 129 conflicts: 1 shift/reduce
+State 130 conflicts: 1 shift/reduce
+State 131 conflicts: 2 shift/reduce
+State 132 conflicts: 3 shift/reduce
+State 133 conflicts: 2 shift/reduce
+State 135 conflicts: 12 shift/reduce
+State 153 conflicts: 1 shift/reduce
+State 160 conflicts: 6 shift/reduce
+State 207 conflicts: 1 shift/reduce
+State 279 conflicts: 17 shift/reduce
+State 280 conflicts: 1 shift/reduce
+State 281 conflicts: 1 shift/reduce
+State 285 conflicts: 1 shift/reduce
+State 286 conflicts: 1 shift/reduce
+State 291 conflicts: 1 shift/reduce
+State 304 conflicts: 1 shift/reduce
+State 308 conflicts: 1 shift/reduce
+State 338 conflicts: 1 shift/reduce
+
+
+Grammar
+
+    0 $accept: kotlinFile $end
+
+    1 kotlinFile: packageHeaderOpt importList topLevelList
+
+    2 packageHeaderOpt: ε
+    3                 | KEYWORD_PACKAGE qualifiedName semiOpt
+
+    4 importList: ε
+    5           | importList KEYWORD_IMPORT qualifiedName semiOpt
+
+    6 qualifiedName: IDENTIFIER
+    7              | qualifiedName '.' IDENTIFIER
+
+    8 semiOpt: ε
+    9        | ';'
+
+   10 topLevelList: ε
+   11             | topLevelList declaration semiOpt
+
+   12 declaration: classDecl
+   13            | objectDecl
+   14            | funDecl
+   15            | propertyDecl
+
+   16 modifiers: ε
+   17          | modifiers modifier
+
+   18 modifier: MOD_PUBLIC
+   19         | MOD_PRIVATE
+   20         | MOD_PROTECTED
+   21         | MOD_INTERNAL
+   22         | MOD_ABSTRACT
+   23         | MOD_FINAL
+   24         | MOD_OPEN
+   25         | MOD_OVERRIDE
+   26         | MOD_CONST
+   27         | MOD_LATEINIT
+   28         | MOD_ENUM
+   29         | MOD_SEALED
+   30         | MOD_DATA
+   31         | MOD_INNER
+   32         | MOD_INLINE
+   33         | MOD_SUSPEND
+   34         | MOD_OPERATOR
+   35         | MOD_VARARG
+   36         | MOD_ANNOTATION
+   37         | MOD_INFIX
+
+   38 $@1: ε
+
+   39 classDecl: modifiers KEYWORD_CLASS IDENTIFIER primaryCtorOpt $@1 superTypesOpt classBodyOpt
+
+   40 $@2: ε
+
+   41 classDecl: modifiers KEYWORD_INTERFACE IDENTIFIER $@2 superTypesOpt classBodyOpt
+
+   42 $@3: ε
+
+   43 objectDecl: modifiers KEYWORD_OBJECT IDENTIFIER $@3 superTypesOpt classBodyOpt
+
+   44 primaryCtorOpt: ε
+   45               | '(' classParamListOpt ')'
+
+   46 classParamListOpt: ε
+   47                  | classParamList
+
+   48 classParamList: classParam
+   49               | classParamList ',' classParam
+
+   50 classParam: modifiers valVarOpt IDENTIFIER ':' type defaultOpt
+
+   51 valVarOpt: ε
+   52          | KEYWORD_VAL
+   53          | KEYWORD_VAR
+
+   54 defaultOpt: ε
+   55           | '=' expr
+
+   56 superTypesOpt: ε
+   57              | ':' superTypeList
+
+   58 superTypeList: superType
+   59              | superTypeList ',' superType
+
+   60 superType: type
+   61          | type '(' argListOpt ')'
+
+   62 classBodyOpt: ε
+   63             | '{' memberList '}'
+
+   64 memberList: ε
+   65           | memberList declaration semiOpt
+
+   66 @4: ε
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' retTypeOpt @4 funBody
+
+   68 funBody: ε
+   69        | block
+   70        | '=' expr
+
+   71 retTypeOpt: ε
+   72           | ':' type
+
+   73 paramListOpt: ε
+   74             | paramList
+
+   75 paramList: param
+   76          | paramList ',' param
+
+   77 param: modifiers IDENTIFIER ':' type defaultOpt
+
+   78 propertyDecl: modifiers KEYWORD_VAL IDENTIFIER typeAnnOpt initOpt
+   79             | modifiers KEYWORD_VAR IDENTIFIER typeAnnOpt initOpt
+
+   80 typeAnnOpt: ε
+   81           | ':' type
+
+   82 initOpt: ε
+   83        | '=' expr
+
+   84 type: simpleType
+   85     | simpleType '?'
+   86     | '(' typeListOpt ')' OP_ARROW type
+
+   87 simpleType: IDENTIFIER typeArgsOpt
+   88           | simpleType '.' IDENTIFIER typeArgsOpt
+
+   89 typeArgsOpt: ε
+   90            | '<' typeList '>'
+
+   91 typeListOpt: ε
+   92            | typeList
+
+   93 typeList: type
+   94         | typeList ',' type
+
+   95 $@5: ε
+
+   96 block: '{' $@5 statements '}'
+
+   97 statements: ε
+   98           | statements statement
+
+   99 statement: propertyDecl semiOpt
+  100          | funDecl semiOpt
+  101          | iterationStatement
+  102          | KEYWORD_RETURN exprOpt semiOpt
+  103          | KEYWORD_BREAK semiOpt
+  104          | KEYWORD_CONTINUE semiOpt
+  105          | KEYWORD_THROW expr semiOpt
+  106          | expr semiOpt
+  107          | ';'
+
+  108 exprOpt: ε
+  109        | expr
+
+  110 iterationStatement: KEYWORD_WHILE '(' expr ')' controlBody
+  111                   | KEYWORD_DO controlBody KEYWORD_WHILE '(' expr ')' semiOpt
+
+  112 $@6: ε
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER KEYWORD_IN expr ')' $@6 controlBody
+
+  114 controlBody: block
+  115            | statement
+
+  116 expr: assignmentExpr
+
+  117 assignmentExpr: logicalOrExpr
+  118               | postfixExpr '=' assignmentExpr
+  119               | postfixExpr OP_ADD_ASSIGN assignmentExpr
+  120               | postfixExpr OP_SUB_ASSIGN assignmentExpr
+  121               | postfixExpr OP_MUL_ASSIGN assignmentExpr
+  122               | postfixExpr OP_DIV_ASSIGN assignmentExpr
+  123               | postfixExpr OP_MOD_ASSIGN assignmentExpr
+
+  124 logicalOrExpr: logicalAndExpr
+  125              | logicalOrExpr OP_OR logicalAndExpr
+
+  126 logicalAndExpr: equalityExpr
+  127               | logicalAndExpr OP_AND equalityExpr
+
+  128 equalityExpr: relationalExpr
+  129             | equalityExpr OP_EQ relationalExpr
+  130             | equalityExpr OP_NOT_EQ relationalExpr
+
+  131 relationalExpr: namedCheckExpr
+  132               | relationalExpr '<' namedCheckExpr
+  133               | relationalExpr '>' namedCheckExpr
+  134               | relationalExpr OP_LE namedCheckExpr
+  135               | relationalExpr OP_GE namedCheckExpr
+
+  136 namedCheckExpr: elvisExpr
+  137               | namedCheckExpr KEYWORD_IN elvisExpr
+  138               | namedCheckExpr KEYWORD_IS type
+  139               | namedCheckExpr KEYWORD_NOT_IS type
+
+  140 elvisExpr: rangeExpr
+  141          | elvisExpr OP_ELVIS rangeExpr
+
+  142 rangeExpr: additiveExpr
+  143          | rangeExpr OP_RANGE additiveExpr
+
+  144 additiveExpr: multiplicativeExpr
+  145             | additiveExpr '+' multiplicativeExpr
+  146             | additiveExpr '-' multiplicativeExpr
+
+  147 multiplicativeExpr: asExpr
+  148                   | multiplicativeExpr '*' asExpr
+  149                   | multiplicativeExpr '/' asExpr
+  150                   | multiplicativeExpr '%' asExpr
+
+  151 asExpr: unaryExpr
+  152       | asExpr KEYWORD_AS type
+  153       | asExpr OP_AS_SAFE type
+
+  154 unaryExpr: postfixExpr
+  155          | '-' unaryExpr
+  156          | '+' unaryExpr
+  157          | '!' unaryExpr
+  158          | OP_INCR unaryExpr
+  159          | OP_DECR unaryExpr
+
+  160 postfixExpr: primary
+  161            | postfixExpr '.' IDENTIFIER
+  162            | postfixExpr OP_SAFE_NAV IDENTIFIER
+  163            | postfixExpr '(' argListOpt ')'
+  164            | postfixExpr '[' expr ']'
+  165            | postfixExpr OP_INCR
+  166            | postfixExpr OP_DECR
+
+  167 primary: IDENTIFIER
+  168        | INT_CONST
+  169        | FLOAT_CONST
+  170        | CHAR_CONST
+  171        | STRING_LITERAL
+  172        | BOOL_CONST
+  173        | NULL_CONST
+  174        | KEYWORD_THIS
+  175        | '(' expr ')'
+  176        | whenExpr
+  177        | tryExpr
+  178        | ifExpr
+
+  179 argListOpt: ε
+  180           | argList
+
+  181 argList: expr
+  182        | argList ',' expr
+
+  183 ifExpr: KEYWORD_IF '(' expr ')' controlBody
+  184       | KEYWORD_IF '(' expr ')' controlBody KEYWORD_ELSE controlBody
+
+  185 whenExpr: KEYWORD_WHEN whenSubjectOpt '{' whenEntries '}'
+
+  186 whenSubjectOpt: ε
+  187               | '(' expr ')'
+
+  188 whenEntries: ε
+  189            | whenEntries whenEntry
+
+  190 whenEntry: whenCondList OP_ARROW controlBody semiOpt
+  191          | KEYWORD_ELSE OP_ARROW controlBody semiOpt
+
+  192 whenCondList: whenCond
+  193             | whenCondList ',' whenCond
+
+  194 whenCond: expr
+
+  195 tryExpr: KEYWORD_TRY block catchList
+  196        | KEYWORD_TRY block finallyBlock
+  197        | KEYWORD_TRY block catchList finallyBlock
+
+  198 finallyBlock: KEYWORD_FINALLY block
+
+  199 catchList: catchClause
+  200          | catchList catchClause
+
+  201 $@7: ε
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER ':' type ')' $@7 block
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    '!' (33) 157
+    '%' (37) 150
+    '(' (40) 45 61 67 86 110 111 113 163 175 183 184 187 202
+    ')' (41) 45 61 67 86 110 111 113 163 175 183 184 187 202
+    '*' (42) 148
+    '+' (43) 145 156
+    ',' (44) 49 59 76 94 182 193
+    '-' (45) 146 155
+    '.' (46) 7 88 161
+    '/' (47) 149
+    ':' (58) 50 57 72 77 81 202
+    ';' (59) 9 107
+    '<' (60) 90 132
+    '=' (61) 55 70 83 118
+    '>' (62) 90 133
+    '?' (63) 85
+    '[' (91) 164
+    ']' (93) 164
+    '{' (123) 63 96 185
+    '}' (125) 63 96 185
+    error (256)
+    IDENTIFIER <str> (258) 6 7 39 41 43 50 67 77 78 79 87 88 113 161 162 167 202
+    INT_CONST <str> (259) 168
+    FLOAT_CONST <str> (260) 169
+    CHAR_CONST <str> (261) 170
+    STRING_LITERAL <str> (262) 171
+    BOOL_CONST <str> (263) 172
+    KEYWORD_IMPORT (264) 5
+    KEYWORD_CLASS (265) 39
+    KEYWORD_INTERFACE (266) 41
+    KEYWORD_OBJECT (267) 43
+    KEYWORD_FUN (268) 67
+    KEYWORD_VAL (269) 52 78
+    KEYWORD_VAR (270) 53 79
+    KEYWORD_IF (271) 183 184
+    KEYWORD_ELSE (272) 184 191
+    KEYWORD_WHEN (273) 185
+    KEYWORD_FOR (274) 113
+    KEYWORD_WHILE (275) 110 111
+    KEYWORD_DO (276) 111
+    KEYWORD_RETURN (277) 102
+    KEYWORD_BREAK (278) 103
+    KEYWORD_CONTINUE (279) 104
+    KEYWORD_TRY (280) 195 196 197
+    KEYWORD_CATCH (281) 202
+    KEYWORD_FINALLY (282) 198
+    KEYWORD_THROW (283) 105
+    KEYWORD_THIS (284) 174
+    KEYWORD_PACKAGE (285) 3
+    KEYWORD_IS (286) 138
+    KEYWORD_NOT_IS (287) 139
+    KEYWORD_AS (288) 152
+    OP_AS_SAFE (289) 153
+    NULL_CONST (290) 173
+    KEYWORD_IN (291) 113 137
+    MOD_PUBLIC (292) 18
+    MOD_PRIVATE (293) 19
+    MOD_PROTECTED (294) 20
+    MOD_INTERNAL (295) 21
+    MOD_ABSTRACT (296) 22
+    MOD_FINAL (297) 23
+    MOD_OPEN (298) 24
+    MOD_OVERRIDE (299) 25
+    MOD_CONST (300) 26
+    MOD_LATEINIT (301) 27
+    MOD_ENUM (302) 28
+    MOD_SEALED (303) 29
+    MOD_DATA (304) 30
+    MOD_INNER (305) 31
+    MOD_INLINE (306) 32
+    MOD_SUSPEND (307) 33
+    MOD_OPERATOR (308) 34
+    MOD_VARARG (309) 35
+    MOD_ANNOTATION (310) 36
+    MOD_INFIX (311) 37
+    OP_EQ (312) 129
+    OP_NOT_EQ (313) 130
+    OP_LE (314) 134
+    OP_GE (315) 135
+    OP_AND (316) 127
+    OP_OR (317) 125
+    OP_ARROW (318) 86 190 191
+    OP_SAFE_NAV (319) 162
+    OP_ELVIS (320) 141
+    OP_RANGE (321) 143
+    OP_ADD_ASSIGN (322) 119
+    OP_SUB_ASSIGN (323) 120
+    OP_MUL_ASSIGN (324) 121
+    OP_DIV_ASSIGN (325) 122
+    OP_MOD_ASSIGN (326) 123
+    OP_INCR (327) 158 165
+    OP_DECR (328) 159 166
+    UMINUS (329)
+    PREFIX (330)
+    POSTFIX (331)
+    LOWER_THAN_ELSE (332)
+
+
+Nonterminals, with rules where they appear
+
+    $accept (98)
+        on left: 0
+    kotlinFile <ast> (99)
+        on left: 1
+        on right: 0
+    packageHeaderOpt (100)
+        on left: 2 3
+        on right: 1
+    importList (101)
+        on left: 4 5
+        on right: 1 5
+    qualifiedName (102)
+        on left: 6 7
+        on right: 3 5 7
+    semiOpt (103)
+        on left: 8 9
+        on right: 3 5 11 65 99 100 102 103 104 105 106 111 190 191
+    topLevelList <ast> (104)
+        on left: 10 11
+        on right: 1 11
+    declaration <ast> (105)
+        on left: 12 13 14 15
+        on right: 11 65
+    modifiers <ival> (106)
+        on left: 16 17
+        on right: 17 39 41 43 50 67 77 78 79
+    modifier <ival> (107)
+        on left: 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37
+        on right: 17
+    classDecl <ast> (108)
+        on left: 39 41
+        on right: 12
+    $@1 (109)
+        on left: 38
+        on right: 39
+    $@2 (110)
+        on left: 40
+        on right: 41
+    objectDecl <ast> (111)
+        on left: 43
+        on right: 13
+    $@3 (112)
+        on left: 42
+        on right: 43
+    primaryCtorOpt <sym> (113)
+        on left: 44 45
+        on right: 39
+    classParamListOpt <sym> (114)
+        on left: 46 47
+        on right: 45
+    classParamList <sym> (115)
+        on left: 48 49
+        on right: 47 49
+    classParam <sym> (116)
+        on left: 50
+        on right: 48 49
+    valVarOpt <ival> (117)
+        on left: 51 52 53
+        on right: 50
+    defaultOpt <ast> (118)
+        on left: 54 55
+        on right: 50 77
+    superTypesOpt (119)
+        on left: 56 57
+        on right: 39 41 43
+    superTypeList (120)
+        on left: 58 59
+        on right: 57 59
+    superType (121)
+        on left: 60 61
+        on right: 58 59
+    classBodyOpt <ast> (122)
+        on left: 62 63
+        on right: 39 41 43
+    memberList <ast> (123)
+        on left: 64 65
+        on right: 63 65
+    funDecl <ast> (124)
+        on left: 67
+        on right: 14 100
+    @4 (125)
+        on left: 66
+        on right: 67
+    funBody <ast> (126)
+        on left: 68 69 70
+        on right: 67
+    retTypeOpt <type> (127)
+        on left: 71 72
+        on right: 67
+    paramListOpt <sym> (128)
+        on left: 73 74
+        on right: 67
+    paramList <sym> (129)
+        on left: 75 76
+        on right: 74 76
+    param <sym> (130)
+        on left: 77
+        on right: 75 76
+    propertyDecl <ast> (131)
+        on left: 78 79
+        on right: 15 99
+    typeAnnOpt <type> (132)
+        on left: 80 81
+        on right: 78 79
+    initOpt <ast> (133)
+        on left: 82 83
+        on right: 78 79
+    type <type> (134)
+        on left: 84 85 86
+        on right: 50 60 61 72 77 81 86 93 94 138 139 152 153 202
+    simpleType <type> (135)
+        on left: 87 88
+        on right: 84 85 88
+    typeArgsOpt <tlist> (136)
+        on left: 89 90
+        on right: 87 88
+    typeListOpt <tlist> (137)
+        on left: 91 92
+        on right: 86
+    typeList <tlist> (138)
+        on left: 93 94
+        on right: 90 92 94
+    block <ast> (139)
+        on left: 96
+        on right: 69 114 195 196 197 198 202
+    $@5 (140)
+        on left: 95
+        on right: 96
+    statements <ast> (141)
+        on left: 97 98
+        on right: 96 98
+    statement <ast> (142)
+        on left: 99 100 101 102 103 104 105 106 107
+        on right: 98 115
+    exprOpt <ast> (143)
+        on left: 108 109
+        on right: 102
+    iterationStatement <ast> (144)
+        on left: 110 111 113
+        on right: 101
+    $@6 (145)
+        on left: 112
+        on right: 113
+    controlBody <ast> (146)
+        on left: 114 115
+        on right: 110 111 113 183 184 190 191
+    expr <ast> (147)
+        on left: 116
+        on right: 55 70 83 105 106 109 110 111 113 164 175 181 182 183 184 187 194
+    assignmentExpr <ast> (148)
+        on left: 117 118 119 120 121 122 123
+        on right: 116 118 119 120 121 122 123
+    logicalOrExpr <ast> (149)
+        on left: 124 125
+        on right: 117 125
+    logicalAndExpr <ast> (150)
+        on left: 126 127
+        on right: 124 125 127
+    equalityExpr <ast> (151)
+        on left: 128 129 130
+        on right: 126 127 129 130
+    relationalExpr <ast> (152)
+        on left: 131 132 133 134 135
+        on right: 128 129 130 132 133 134 135
+    namedCheckExpr <ast> (153)
+        on left: 136 137 138 139
+        on right: 131 132 133 134 135 137 138 139
+    elvisExpr <ast> (154)
+        on left: 140 141
+        on right: 136 137 141
+    rangeExpr <ast> (155)
+        on left: 142 143
+        on right: 140 141 143
+    additiveExpr <ast> (156)
+        on left: 144 145 146
+        on right: 142 143 145 146
+    multiplicativeExpr <ast> (157)
+        on left: 147 148 149 150
+        on right: 144 145 146 148 149 150
+    asExpr <ast> (158)
+        on left: 151 152 153
+        on right: 147 148 149 150 152 153
+    unaryExpr <ast> (159)
+        on left: 154 155 156 157 158 159
+        on right: 151 155 156 157 158 159
+    postfixExpr <ast> (160)
+        on left: 160 161 162 163 164 165 166
+        on right: 118 119 120 121 122 123 154 161 162 163 164 165 166
+    primary <ast> (161)
+        on left: 167 168 169 170 171 172 173 174 175 176 177 178
+        on right: 160
+    argListOpt <ast> (162)
+        on left: 179 180
+        on right: 61 163
+    argList <ast> (163)
+        on left: 181 182
+        on right: 180 182
+    ifExpr <ast> (164)
+        on left: 183 184
+        on right: 178
+    whenExpr <ast> (165)
+        on left: 185
+        on right: 176
+    whenSubjectOpt <ast> (166)
+        on left: 186 187
+        on right: 185
+    whenEntries <ast> (167)
+        on left: 188 189
+        on right: 185 189
+    whenEntry <ast> (168)
+        on left: 190 191
+        on right: 189
+    whenCondList <ast> (169)
+        on left: 192 193
+        on right: 190 193
+    whenCond <ast> (170)
+        on left: 194
+        on right: 192 193
+    tryExpr <ast> (171)
+        on left: 195 196 197
+        on right: 177
+    finallyBlock <ast> (172)
+        on left: 198
+        on right: 196 197
+    catchList <ast> (173)
+        on left: 199 200
+        on right: 195 197 200
+    catchClause <ast> (174)
+        on left: 202
+        on right: 199 200
+    $@7 (175)
+        on left: 201
+        on right: 202
+
+
+State 0
+
+    0 $accept: • kotlinFile $end
+
+    KEYWORD_PACKAGE  shift, and go to state 1
+
+    $default  reduce using rule 2 (packageHeaderOpt)
+
+    kotlinFile        go to state 2
+    packageHeaderOpt  go to state 3
+
+
+State 1
+
+    3 packageHeaderOpt: KEYWORD_PACKAGE • qualifiedName semiOpt
+
+    IDENTIFIER  shift, and go to state 4
+
+    qualifiedName  go to state 5
+
+
+State 2
+
+    0 $accept: kotlinFile • $end
+
+    $end  shift, and go to state 6
+
+
+State 3
+
+    1 kotlinFile: packageHeaderOpt • importList topLevelList
+
+    $default  reduce using rule 4 (importList)
+
+    importList  go to state 7
+
+
+State 4
+
+    6 qualifiedName: IDENTIFIER •
+
+    $default  reduce using rule 6 (qualifiedName)
+
+
+State 5
+
+    3 packageHeaderOpt: KEYWORD_PACKAGE qualifiedName • semiOpt
+    7 qualifiedName: qualifiedName • '.' IDENTIFIER
+
+    '.'  shift, and go to state 8
+    ';'  shift, and go to state 9
+
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 10
+
+
+State 6
+
+    0 $accept: kotlinFile $end •
+
+    $default  accept
+
+
+State 7
+
+    1 kotlinFile: packageHeaderOpt importList • topLevelList
+    5 importList: importList • KEYWORD_IMPORT qualifiedName semiOpt
+
+    KEYWORD_IMPORT  shift, and go to state 11
+
+    $default  reduce using rule 10 (topLevelList)
+
+    topLevelList  go to state 12
+
+
+State 8
+
+    7 qualifiedName: qualifiedName '.' • IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 13
+
+
+State 9
+
+    9 semiOpt: ';' •
+
+    $default  reduce using rule 9 (semiOpt)
+
+
+State 10
+
+    3 packageHeaderOpt: KEYWORD_PACKAGE qualifiedName semiOpt •
+
+    $default  reduce using rule 3 (packageHeaderOpt)
+
+
+State 11
+
+    5 importList: importList KEYWORD_IMPORT • qualifiedName semiOpt
+
+    IDENTIFIER  shift, and go to state 4
+
+    qualifiedName  go to state 14
+
+
+State 12
+
+    1 kotlinFile: packageHeaderOpt importList topLevelList •
+   11 topLevelList: topLevelList • declaration semiOpt
+
+    $end      reduce using rule 1 (kotlinFile)
+    $default  reduce using rule 16 (modifiers)
+
+    declaration   go to state 15
+    modifiers     go to state 16
+    classDecl     go to state 17
+    objectDecl    go to state 18
+    funDecl       go to state 19
+    propertyDecl  go to state 20
+
+
+State 13
+
+    7 qualifiedName: qualifiedName '.' IDENTIFIER •
+
+    $default  reduce using rule 7 (qualifiedName)
+
+
+State 14
+
+    5 importList: importList KEYWORD_IMPORT qualifiedName • semiOpt
+    7 qualifiedName: qualifiedName • '.' IDENTIFIER
+
+    '.'  shift, and go to state 8
+    ';'  shift, and go to state 9
+
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 21
+
+
+State 15
+
+   11 topLevelList: topLevelList declaration • semiOpt
+
+    ';'  shift, and go to state 9
+
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 22
+
+
+State 16
+
+   17 modifiers: modifiers • modifier
+   39 classDecl: modifiers • KEYWORD_CLASS IDENTIFIER primaryCtorOpt $@1 superTypesOpt classBodyOpt
+   41          | modifiers • KEYWORD_INTERFACE IDENTIFIER $@2 superTypesOpt classBodyOpt
+   43 objectDecl: modifiers • KEYWORD_OBJECT IDENTIFIER $@3 superTypesOpt classBodyOpt
+   67 funDecl: modifiers • KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' retTypeOpt @4 funBody
+   78 propertyDecl: modifiers • KEYWORD_VAL IDENTIFIER typeAnnOpt initOpt
+   79             | modifiers • KEYWORD_VAR IDENTIFIER typeAnnOpt initOpt
+
+    KEYWORD_CLASS      shift, and go to state 23
+    KEYWORD_INTERFACE  shift, and go to state 24
+    KEYWORD_OBJECT     shift, and go to state 25
+    KEYWORD_FUN        shift, and go to state 26
+    KEYWORD_VAL        shift, and go to state 27
+    KEYWORD_VAR        shift, and go to state 28
+    MOD_PUBLIC         shift, and go to state 29
+    MOD_PRIVATE        shift, and go to state 30
+    MOD_PROTECTED      shift, and go to state 31
+    MOD_INTERNAL       shift, and go to state 32
+    MOD_ABSTRACT       shift, and go to state 33
+    MOD_FINAL          shift, and go to state 34
+    MOD_OPEN           shift, and go to state 35
+    MOD_OVERRIDE       shift, and go to state 36
+    MOD_CONST          shift, and go to state 37
+    MOD_LATEINIT       shift, and go to state 38
+    MOD_ENUM           shift, and go to state 39
+    MOD_SEALED         shift, and go to state 40
+    MOD_DATA           shift, and go to state 41
+    MOD_INNER          shift, and go to state 42
+    MOD_INLINE         shift, and go to state 43
+    MOD_SUSPEND        shift, and go to state 44
+    MOD_OPERATOR       shift, and go to state 45
+    MOD_VARARG         shift, and go to state 46
+    MOD_ANNOTATION     shift, and go to state 47
+    MOD_INFIX          shift, and go to state 48
+
+    modifier  go to state 49
+
+
+State 17
+
+   12 declaration: classDecl •
+
+    $default  reduce using rule 12 (declaration)
+
+
+State 18
+
+   13 declaration: objectDecl •
+
+    $default  reduce using rule 13 (declaration)
+
+
+State 19
+
+   14 declaration: funDecl •
+
+    $default  reduce using rule 14 (declaration)
+
+
+State 20
+
+   15 declaration: propertyDecl •
+
+    $default  reduce using rule 15 (declaration)
+
+
+State 21
+
+    5 importList: importList KEYWORD_IMPORT qualifiedName semiOpt •
+
+    $default  reduce using rule 5 (importList)
+
+
+State 22
+
+   11 topLevelList: topLevelList declaration semiOpt •
+
+    $default  reduce using rule 11 (topLevelList)
+
+
+State 23
+
+   39 classDecl: modifiers KEYWORD_CLASS • IDENTIFIER primaryCtorOpt $@1 superTypesOpt classBodyOpt
+
+    IDENTIFIER  shift, and go to state 50
+
+
+State 24
+
+   41 classDecl: modifiers KEYWORD_INTERFACE • IDENTIFIER $@2 superTypesOpt classBodyOpt
+
+    IDENTIFIER  shift, and go to state 51
+
+
+State 25
+
+   43 objectDecl: modifiers KEYWORD_OBJECT • IDENTIFIER $@3 superTypesOpt classBodyOpt
+
+    IDENTIFIER  shift, and go to state 52
+
+
+State 26
+
+   67 funDecl: modifiers KEYWORD_FUN • IDENTIFIER '(' paramListOpt ')' retTypeOpt @4 funBody
+
+    IDENTIFIER  shift, and go to state 53
+
+
+State 27
+
+   78 propertyDecl: modifiers KEYWORD_VAL • IDENTIFIER typeAnnOpt initOpt
+
+    IDENTIFIER  shift, and go to state 54
+
+
+State 28
+
+   79 propertyDecl: modifiers KEYWORD_VAR • IDENTIFIER typeAnnOpt initOpt
+
+    IDENTIFIER  shift, and go to state 55
+
+
+State 29
+
+   18 modifier: MOD_PUBLIC •
+
+    $default  reduce using rule 18 (modifier)
+
+
+State 30
+
+   19 modifier: MOD_PRIVATE •
+
+    $default  reduce using rule 19 (modifier)
+
+
+State 31
+
+   20 modifier: MOD_PROTECTED •
+
+    $default  reduce using rule 20 (modifier)
+
+
+State 32
+
+   21 modifier: MOD_INTERNAL •
+
+    $default  reduce using rule 21 (modifier)
+
+
+State 33
+
+   22 modifier: MOD_ABSTRACT •
+
+    $default  reduce using rule 22 (modifier)
+
+
+State 34
+
+   23 modifier: MOD_FINAL •
+
+    $default  reduce using rule 23 (modifier)
+
+
+State 35
+
+   24 modifier: MOD_OPEN •
+
+    $default  reduce using rule 24 (modifier)
+
+
+State 36
+
+   25 modifier: MOD_OVERRIDE •
+
+    $default  reduce using rule 25 (modifier)
+
+
+State 37
+
+   26 modifier: MOD_CONST •
+
+    $default  reduce using rule 26 (modifier)
+
+
+State 38
+
+   27 modifier: MOD_LATEINIT •
+
+    $default  reduce using rule 27 (modifier)
+
+
+State 39
+
+   28 modifier: MOD_ENUM •
+
+    $default  reduce using rule 28 (modifier)
+
+
+State 40
+
+   29 modifier: MOD_SEALED •
+
+    $default  reduce using rule 29 (modifier)
+
+
+State 41
+
+   30 modifier: MOD_DATA •
+
+    $default  reduce using rule 30 (modifier)
+
+
+State 42
+
+   31 modifier: MOD_INNER •
+
+    $default  reduce using rule 31 (modifier)
+
+
+State 43
+
+   32 modifier: MOD_INLINE •
+
+    $default  reduce using rule 32 (modifier)
+
+
+State 44
+
+   33 modifier: MOD_SUSPEND •
+
+    $default  reduce using rule 33 (modifier)
+
+
+State 45
+
+   34 modifier: MOD_OPERATOR •
+
+    $default  reduce using rule 34 (modifier)
+
+
+State 46
+
+   35 modifier: MOD_VARARG •
+
+    $default  reduce using rule 35 (modifier)
+
+
+State 47
+
+   36 modifier: MOD_ANNOTATION •
+
+    $default  reduce using rule 36 (modifier)
+
+
+State 48
+
+   37 modifier: MOD_INFIX •
+
+    $default  reduce using rule 37 (modifier)
+
+
+State 49
+
+   17 modifiers: modifiers modifier •
+
+    $default  reduce using rule 17 (modifiers)
+
+
+State 50
+
+   39 classDecl: modifiers KEYWORD_CLASS IDENTIFIER • primaryCtorOpt $@1 superTypesOpt classBodyOpt
+
+    '('  shift, and go to state 56
+
+    $default  reduce using rule 44 (primaryCtorOpt)
+
+    primaryCtorOpt  go to state 57
+
+
+State 51
+
+   41 classDecl: modifiers KEYWORD_INTERFACE IDENTIFIER • $@2 superTypesOpt classBodyOpt
+
+    $default  reduce using rule 40 ($@2)
+
+    $@2  go to state 58
+
+
+State 52
+
+   43 objectDecl: modifiers KEYWORD_OBJECT IDENTIFIER • $@3 superTypesOpt classBodyOpt
+
+    $default  reduce using rule 42 ($@3)
+
+    $@3  go to state 59
+
+
+State 53
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER • '(' paramListOpt ')' retTypeOpt @4 funBody
+
+    '('  shift, and go to state 60
+
+
+State 54
+
+   78 propertyDecl: modifiers KEYWORD_VAL IDENTIFIER • typeAnnOpt initOpt
+
+    ':'  shift, and go to state 61
+
+    $default  reduce using rule 80 (typeAnnOpt)
+
+    typeAnnOpt  go to state 62
+
+
+State 55
+
+   79 propertyDecl: modifiers KEYWORD_VAR IDENTIFIER • typeAnnOpt initOpt
+
+    ':'  shift, and go to state 61
+
+    $default  reduce using rule 80 (typeAnnOpt)
+
+    typeAnnOpt  go to state 63
+
+
+State 56
+
+   45 primaryCtorOpt: '(' • classParamListOpt ')'
+
+    ')'       reduce using rule 46 (classParamListOpt)
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers          go to state 64
+    classParamListOpt  go to state 65
+    classParamList     go to state 66
+    classParam         go to state 67
+
+
+State 57
+
+   39 classDecl: modifiers KEYWORD_CLASS IDENTIFIER primaryCtorOpt • $@1 superTypesOpt classBodyOpt
+
+    $default  reduce using rule 38 ($@1)
+
+    $@1  go to state 68
+
+
+State 58
+
+   41 classDecl: modifiers KEYWORD_INTERFACE IDENTIFIER $@2 • superTypesOpt classBodyOpt
+
+    ':'  shift, and go to state 69
+
+    $default  reduce using rule 56 (superTypesOpt)
+
+    superTypesOpt  go to state 70
+
+
+State 59
+
+   43 objectDecl: modifiers KEYWORD_OBJECT IDENTIFIER $@3 • superTypesOpt classBodyOpt
+
+    ':'  shift, and go to state 69
+
+    $default  reduce using rule 56 (superTypesOpt)
+
+    superTypesOpt  go to state 71
+
+
+State 60
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' • paramListOpt ')' retTypeOpt @4 funBody
+
+    ')'       reduce using rule 73 (paramListOpt)
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers     go to state 72
+    paramListOpt  go to state 73
+    paramList     go to state 74
+    param         go to state 75
+
+
+State 61
+
+   81 typeAnnOpt: ':' • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 78
+    simpleType  go to state 79
+
+
+State 62
+
+   78 propertyDecl: modifiers KEYWORD_VAL IDENTIFIER typeAnnOpt • initOpt
+
+    '='  shift, and go to state 80
+
+    '='       [reduce using rule 82 (initOpt)]
+    $default  reduce using rule 82 (initOpt)
+
+    initOpt  go to state 81
+
+
+State 63
+
+   79 propertyDecl: modifiers KEYWORD_VAR IDENTIFIER typeAnnOpt • initOpt
+
+    '='  shift, and go to state 80
+
+    '='       [reduce using rule 82 (initOpt)]
+    $default  reduce using rule 82 (initOpt)
+
+    initOpt  go to state 82
+
+
+State 64
+
+   17 modifiers: modifiers • modifier
+   50 classParam: modifiers • valVarOpt IDENTIFIER ':' type defaultOpt
+
+    KEYWORD_VAL     shift, and go to state 83
+    KEYWORD_VAR     shift, and go to state 84
+    MOD_PUBLIC      shift, and go to state 29
+    MOD_PRIVATE     shift, and go to state 30
+    MOD_PROTECTED   shift, and go to state 31
+    MOD_INTERNAL    shift, and go to state 32
+    MOD_ABSTRACT    shift, and go to state 33
+    MOD_FINAL       shift, and go to state 34
+    MOD_OPEN        shift, and go to state 35
+    MOD_OVERRIDE    shift, and go to state 36
+    MOD_CONST       shift, and go to state 37
+    MOD_LATEINIT    shift, and go to state 38
+    MOD_ENUM        shift, and go to state 39
+    MOD_SEALED      shift, and go to state 40
+    MOD_DATA        shift, and go to state 41
+    MOD_INNER       shift, and go to state 42
+    MOD_INLINE      shift, and go to state 43
+    MOD_SUSPEND     shift, and go to state 44
+    MOD_OPERATOR    shift, and go to state 45
+    MOD_VARARG      shift, and go to state 46
+    MOD_ANNOTATION  shift, and go to state 47
+    MOD_INFIX       shift, and go to state 48
+
+    $default  reduce using rule 51 (valVarOpt)
+
+    modifier   go to state 49
+    valVarOpt  go to state 85
+
+
+State 65
+
+   45 primaryCtorOpt: '(' classParamListOpt • ')'
+
+    ')'  shift, and go to state 86
+
+
+State 66
+
+   47 classParamListOpt: classParamList •
+   49 classParamList: classParamList • ',' classParam
+
+    ','  shift, and go to state 87
+
+    $default  reduce using rule 47 (classParamListOpt)
+
+
+State 67
+
+   48 classParamList: classParam •
+
+    $default  reduce using rule 48 (classParamList)
+
+
+State 68
+
+   39 classDecl: modifiers KEYWORD_CLASS IDENTIFIER primaryCtorOpt $@1 • superTypesOpt classBodyOpt
+
+    ':'  shift, and go to state 69
+
+    $default  reduce using rule 56 (superTypesOpt)
+
+    superTypesOpt  go to state 88
+
+
+State 69
+
+   57 superTypesOpt: ':' • superTypeList
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    superTypeList  go to state 89
+    superType      go to state 90
+    type           go to state 91
+    simpleType     go to state 79
+
+
+State 70
+
+   41 classDecl: modifiers KEYWORD_INTERFACE IDENTIFIER $@2 superTypesOpt • classBodyOpt
+
+    '{'  shift, and go to state 92
+
+    $default  reduce using rule 62 (classBodyOpt)
+
+    classBodyOpt  go to state 93
+
+
+State 71
+
+   43 objectDecl: modifiers KEYWORD_OBJECT IDENTIFIER $@3 superTypesOpt • classBodyOpt
+
+    '{'  shift, and go to state 92
+
+    $default  reduce using rule 62 (classBodyOpt)
+
+    classBodyOpt  go to state 94
+
+
+State 72
+
+   17 modifiers: modifiers • modifier
+   77 param: modifiers • IDENTIFIER ':' type defaultOpt
+
+    IDENTIFIER      shift, and go to state 95
+    MOD_PUBLIC      shift, and go to state 29
+    MOD_PRIVATE     shift, and go to state 30
+    MOD_PROTECTED   shift, and go to state 31
+    MOD_INTERNAL    shift, and go to state 32
+    MOD_ABSTRACT    shift, and go to state 33
+    MOD_FINAL       shift, and go to state 34
+    MOD_OPEN        shift, and go to state 35
+    MOD_OVERRIDE    shift, and go to state 36
+    MOD_CONST       shift, and go to state 37
+    MOD_LATEINIT    shift, and go to state 38
+    MOD_ENUM        shift, and go to state 39
+    MOD_SEALED      shift, and go to state 40
+    MOD_DATA        shift, and go to state 41
+    MOD_INNER       shift, and go to state 42
+    MOD_INLINE      shift, and go to state 43
+    MOD_SUSPEND     shift, and go to state 44
+    MOD_OPERATOR    shift, and go to state 45
+    MOD_VARARG      shift, and go to state 46
+    MOD_ANNOTATION  shift, and go to state 47
+    MOD_INFIX       shift, and go to state 48
+
+    modifier  go to state 49
+
+
+State 73
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' paramListOpt • ')' retTypeOpt @4 funBody
+
+    ')'  shift, and go to state 96
+
+
+State 74
+
+   74 paramListOpt: paramList •
+   76 paramList: paramList • ',' param
+
+    ','  shift, and go to state 97
+
+    $default  reduce using rule 74 (paramListOpt)
+
+
+State 75
+
+   75 paramList: param •
+
+    $default  reduce using rule 75 (paramList)
+
+
+State 76
+
+   87 simpleType: IDENTIFIER • typeArgsOpt
+
+    '<'  shift, and go to state 98
+
+    '<'       [reduce using rule 89 (typeArgsOpt)]
+    $default  reduce using rule 89 (typeArgsOpt)
+
+    typeArgsOpt  go to state 99
+
+
+State 77
+
+   86 type: '(' • typeListOpt ')' OP_ARROW type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    $default  reduce using rule 91 (typeListOpt)
+
+    type         go to state 100
+    simpleType   go to state 79
+    typeListOpt  go to state 101
+    typeList     go to state 102
+
+
+State 78
+
+   81 typeAnnOpt: ':' type •
+
+    $default  reduce using rule 81 (typeAnnOpt)
+
+
+State 79
+
+   84 type: simpleType •
+   85     | simpleType • '?'
+   88 simpleType: simpleType • '.' IDENTIFIER typeArgsOpt
+
+    '.'  shift, and go to state 103
+    '?'  shift, and go to state 104
+
+    '.'       [reduce using rule 84 (type)]
+    $default  reduce using rule 84 (type)
+
+
+State 80
+
+   83 initOpt: '=' • expr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 122
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 81
+
+   78 propertyDecl: modifiers KEYWORD_VAL IDENTIFIER typeAnnOpt initOpt •
+
+    $default  reduce using rule 78 (propertyDecl)
+
+
+State 82
+
+   79 propertyDecl: modifiers KEYWORD_VAR IDENTIFIER typeAnnOpt initOpt •
+
+    $default  reduce using rule 79 (propertyDecl)
+
+
+State 83
+
+   52 valVarOpt: KEYWORD_VAL •
+
+    $default  reduce using rule 52 (valVarOpt)
+
+
+State 84
+
+   53 valVarOpt: KEYWORD_VAR •
+
+    $default  reduce using rule 53 (valVarOpt)
+
+
+State 85
+
+   50 classParam: modifiers valVarOpt • IDENTIFIER ':' type defaultOpt
+
+    IDENTIFIER  shift, and go to state 140
+
+
+State 86
+
+   45 primaryCtorOpt: '(' classParamListOpt ')' •
+
+    $default  reduce using rule 45 (primaryCtorOpt)
+
+
+State 87
+
+   49 classParamList: classParamList ',' • classParam
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers   go to state 64
+    classParam  go to state 141
+
+
+State 88
+
+   39 classDecl: modifiers KEYWORD_CLASS IDENTIFIER primaryCtorOpt $@1 superTypesOpt • classBodyOpt
+
+    '{'  shift, and go to state 92
+
+    $default  reduce using rule 62 (classBodyOpt)
+
+    classBodyOpt  go to state 142
+
+
+State 89
+
+   57 superTypesOpt: ':' superTypeList •
+   59 superTypeList: superTypeList • ',' superType
+
+    ','  shift, and go to state 143
+
+    $default  reduce using rule 57 (superTypesOpt)
+
+
+State 90
+
+   58 superTypeList: superType •
+
+    $default  reduce using rule 58 (superTypeList)
+
+
+State 91
+
+   60 superType: type •
+   61          | type • '(' argListOpt ')'
+
+    '('  shift, and go to state 144
+
+    $default  reduce using rule 60 (superType)
+
+
+State 92
+
+   63 classBodyOpt: '{' • memberList '}'
+
+    $default  reduce using rule 64 (memberList)
+
+    memberList  go to state 145
+
+
+State 93
+
+   41 classDecl: modifiers KEYWORD_INTERFACE IDENTIFIER $@2 superTypesOpt classBodyOpt •
+
+    $default  reduce using rule 41 (classDecl)
+
+
+State 94
+
+   43 objectDecl: modifiers KEYWORD_OBJECT IDENTIFIER $@3 superTypesOpt classBodyOpt •
+
+    $default  reduce using rule 43 (objectDecl)
+
+
+State 95
+
+   77 param: modifiers IDENTIFIER • ':' type defaultOpt
+
+    ':'  shift, and go to state 146
+
+
+State 96
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' • retTypeOpt @4 funBody
+
+    ':'  shift, and go to state 147
+
+    $default  reduce using rule 71 (retTypeOpt)
+
+    retTypeOpt  go to state 148
+
+
+State 97
+
+   76 paramList: paramList ',' • param
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers  go to state 72
+    param      go to state 149
+
+
+State 98
+
+   90 typeArgsOpt: '<' • typeList '>'
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 100
+    simpleType  go to state 79
+    typeList    go to state 150
+
+
+State 99
+
+   87 simpleType: IDENTIFIER typeArgsOpt •
+
+    $default  reduce using rule 87 (simpleType)
+
+
+State 100
+
+   93 typeList: type •
+
+    $default  reduce using rule 93 (typeList)
+
+
+State 101
+
+   86 type: '(' typeListOpt • ')' OP_ARROW type
+
+    ')'  shift, and go to state 151
+
+
+State 102
+
+   92 typeListOpt: typeList •
+   94 typeList: typeList • ',' type
+
+    ','  shift, and go to state 152
+
+    $default  reduce using rule 92 (typeListOpt)
+
+
+State 103
+
+   88 simpleType: simpleType '.' • IDENTIFIER typeArgsOpt
+
+    IDENTIFIER  shift, and go to state 153
+
+
+State 104
+
+   85 type: simpleType '?' •
+
+    $default  reduce using rule 85 (type)
+
+
+State 105
+
+  167 primary: IDENTIFIER •
+
+    $default  reduce using rule 167 (primary)
+
+
+State 106
+
+  168 primary: INT_CONST •
+
+    $default  reduce using rule 168 (primary)
+
+
+State 107
+
+  169 primary: FLOAT_CONST •
+
+    $default  reduce using rule 169 (primary)
+
+
+State 108
+
+  170 primary: CHAR_CONST •
+
+    $default  reduce using rule 170 (primary)
+
+
+State 109
+
+  171 primary: STRING_LITERAL •
+
+    $default  reduce using rule 171 (primary)
+
+
+State 110
+
+  172 primary: BOOL_CONST •
+
+    $default  reduce using rule 172 (primary)
+
+
+State 111
+
+  183 ifExpr: KEYWORD_IF • '(' expr ')' controlBody
+  184       | KEYWORD_IF • '(' expr ')' controlBody KEYWORD_ELSE controlBody
+
+    '('  shift, and go to state 154
+
+
+State 112
+
+  185 whenExpr: KEYWORD_WHEN • whenSubjectOpt '{' whenEntries '}'
+
+    '('  shift, and go to state 155
+
+    $default  reduce using rule 186 (whenSubjectOpt)
+
+    whenSubjectOpt  go to state 156
+
+
+State 113
+
+  195 tryExpr: KEYWORD_TRY • block catchList
+  196        | KEYWORD_TRY • block finallyBlock
+  197        | KEYWORD_TRY • block catchList finallyBlock
+
+    '{'  shift, and go to state 157
+
+    block  go to state 158
+
+
+State 114
+
+  174 primary: KEYWORD_THIS •
+
+    $default  reduce using rule 174 (primary)
+
+
+State 115
+
+  173 primary: NULL_CONST •
+
+    $default  reduce using rule 173 (primary)
+
+
+State 116
+
+  158 unaryExpr: OP_INCR • unaryExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    unaryExpr    go to state 159
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 117
+
+  159 unaryExpr: OP_DECR • unaryExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    unaryExpr    go to state 161
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 118
+
+  156 unaryExpr: '+' • unaryExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    unaryExpr    go to state 162
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 119
+
+  155 unaryExpr: '-' • unaryExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    unaryExpr    go to state 163
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 120
+
+  175 primary: '(' • expr ')'
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 164
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 121
+
+  157 unaryExpr: '!' • unaryExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    unaryExpr    go to state 165
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 122
+
+   83 initOpt: '=' expr •
+
+    $default  reduce using rule 83 (initOpt)
+
+
+State 123
+
+  116 expr: assignmentExpr •
+
+    $default  reduce using rule 116 (expr)
+
+
+State 124
+
+  117 assignmentExpr: logicalOrExpr •
+  125 logicalOrExpr: logicalOrExpr • OP_OR logicalAndExpr
+
+    OP_OR  shift, and go to state 166
+
+    OP_OR     [reduce using rule 117 (assignmentExpr)]
+    $default  reduce using rule 117 (assignmentExpr)
+
+
+State 125
+
+  124 logicalOrExpr: logicalAndExpr •
+  127 logicalAndExpr: logicalAndExpr • OP_AND equalityExpr
+
+    OP_AND  shift, and go to state 167
+
+    OP_AND    [reduce using rule 124 (logicalOrExpr)]
+    $default  reduce using rule 124 (logicalOrExpr)
+
+
+State 126
+
+  126 logicalAndExpr: equalityExpr •
+  129 equalityExpr: equalityExpr • OP_EQ relationalExpr
+  130             | equalityExpr • OP_NOT_EQ relationalExpr
+
+    OP_EQ      shift, and go to state 168
+    OP_NOT_EQ  shift, and go to state 169
+
+    OP_EQ      [reduce using rule 126 (logicalAndExpr)]
+    OP_NOT_EQ  [reduce using rule 126 (logicalAndExpr)]
+    $default   reduce using rule 126 (logicalAndExpr)
+
+
+State 127
+
+  128 equalityExpr: relationalExpr •
+  132 relationalExpr: relationalExpr • '<' namedCheckExpr
+  133               | relationalExpr • '>' namedCheckExpr
+  134               | relationalExpr • OP_LE namedCheckExpr
+  135               | relationalExpr • OP_GE namedCheckExpr
+
+    OP_LE  shift, and go to state 170
+    OP_GE  shift, and go to state 171
+    '<'    shift, and go to state 172
+    '>'    shift, and go to state 173
+
+    OP_LE     [reduce using rule 128 (equalityExpr)]
+    OP_GE     [reduce using rule 128 (equalityExpr)]
+    '<'       [reduce using rule 128 (equalityExpr)]
+    '>'       [reduce using rule 128 (equalityExpr)]
+    $default  reduce using rule 128 (equalityExpr)
+
+
+State 128
+
+  131 relationalExpr: namedCheckExpr •
+  137 namedCheckExpr: namedCheckExpr • KEYWORD_IN elvisExpr
+  138               | namedCheckExpr • KEYWORD_IS type
+  139               | namedCheckExpr • KEYWORD_NOT_IS type
+
+    KEYWORD_IS      shift, and go to state 174
+    KEYWORD_NOT_IS  shift, and go to state 175
+    KEYWORD_IN      shift, and go to state 176
+
+    KEYWORD_IS      [reduce using rule 131 (relationalExpr)]
+    KEYWORD_NOT_IS  [reduce using rule 131 (relationalExpr)]
+    KEYWORD_IN      [reduce using rule 131 (relationalExpr)]
+    $default        reduce using rule 131 (relationalExpr)
+
+
+State 129
+
+  136 namedCheckExpr: elvisExpr •
+  141 elvisExpr: elvisExpr • OP_ELVIS rangeExpr
+
+    OP_ELVIS  shift, and go to state 177
+
+    OP_ELVIS  [reduce using rule 136 (namedCheckExpr)]
+    $default  reduce using rule 136 (namedCheckExpr)
+
+
+State 130
+
+  140 elvisExpr: rangeExpr •
+  143 rangeExpr: rangeExpr • OP_RANGE additiveExpr
+
+    OP_RANGE  shift, and go to state 178
+
+    OP_RANGE  [reduce using rule 140 (elvisExpr)]
+    $default  reduce using rule 140 (elvisExpr)
+
+
+State 131
+
+  142 rangeExpr: additiveExpr •
+  145 additiveExpr: additiveExpr • '+' multiplicativeExpr
+  146             | additiveExpr • '-' multiplicativeExpr
+
+    '+'  shift, and go to state 179
+    '-'  shift, and go to state 180
+
+    '+'       [reduce using rule 142 (rangeExpr)]
+    '-'       [reduce using rule 142 (rangeExpr)]
+    $default  reduce using rule 142 (rangeExpr)
+
+
+State 132
+
+  144 additiveExpr: multiplicativeExpr •
+  148 multiplicativeExpr: multiplicativeExpr • '*' asExpr
+  149                   | multiplicativeExpr • '/' asExpr
+  150                   | multiplicativeExpr • '%' asExpr
+
+    '*'  shift, and go to state 181
+    '/'  shift, and go to state 182
+    '%'  shift, and go to state 183
+
+    '*'       [reduce using rule 144 (additiveExpr)]
+    '/'       [reduce using rule 144 (additiveExpr)]
+    '%'       [reduce using rule 144 (additiveExpr)]
+    $default  reduce using rule 144 (additiveExpr)
+
+
+State 133
+
+  147 multiplicativeExpr: asExpr •
+  152 asExpr: asExpr • KEYWORD_AS type
+  153       | asExpr • OP_AS_SAFE type
+
+    KEYWORD_AS  shift, and go to state 184
+    OP_AS_SAFE  shift, and go to state 185
+
+    KEYWORD_AS  [reduce using rule 147 (multiplicativeExpr)]
+    OP_AS_SAFE  [reduce using rule 147 (multiplicativeExpr)]
+    $default    reduce using rule 147 (multiplicativeExpr)
+
+
+State 134
+
+  151 asExpr: unaryExpr •
+
+    $default  reduce using rule 151 (asExpr)
+
+
+State 135
+
+  118 assignmentExpr: postfixExpr • '=' assignmentExpr
+  119               | postfixExpr • OP_ADD_ASSIGN assignmentExpr
+  120               | postfixExpr • OP_SUB_ASSIGN assignmentExpr
+  121               | postfixExpr • OP_MUL_ASSIGN assignmentExpr
+  122               | postfixExpr • OP_DIV_ASSIGN assignmentExpr
+  123               | postfixExpr • OP_MOD_ASSIGN assignmentExpr
+  154 unaryExpr: postfixExpr •
+  161 postfixExpr: postfixExpr • '.' IDENTIFIER
+  162            | postfixExpr • OP_SAFE_NAV IDENTIFIER
+  163            | postfixExpr • '(' argListOpt ')'
+  164            | postfixExpr • '[' expr ']'
+  165            | postfixExpr • OP_INCR
+  166            | postfixExpr • OP_DECR
+
+    OP_SAFE_NAV    shift, and go to state 186
+    OP_ADD_ASSIGN  shift, and go to state 187
+    OP_SUB_ASSIGN  shift, and go to state 188
+    OP_MUL_ASSIGN  shift, and go to state 189
+    OP_DIV_ASSIGN  shift, and go to state 190
+    OP_MOD_ASSIGN  shift, and go to state 191
+    OP_INCR        shift, and go to state 192
+    OP_DECR        shift, and go to state 193
+    '='            shift, and go to state 194
+    '.'            shift, and go to state 195
+    '('            shift, and go to state 196
+    '['            shift, and go to state 197
+
+    OP_SAFE_NAV    [reduce using rule 154 (unaryExpr)]
+    OP_ADD_ASSIGN  [reduce using rule 154 (unaryExpr)]
+    OP_SUB_ASSIGN  [reduce using rule 154 (unaryExpr)]
+    OP_MUL_ASSIGN  [reduce using rule 154 (unaryExpr)]
+    OP_DIV_ASSIGN  [reduce using rule 154 (unaryExpr)]
+    OP_MOD_ASSIGN  [reduce using rule 154 (unaryExpr)]
+    OP_INCR        [reduce using rule 154 (unaryExpr)]
+    OP_DECR        [reduce using rule 154 (unaryExpr)]
+    '='            [reduce using rule 154 (unaryExpr)]
+    '.'            [reduce using rule 154 (unaryExpr)]
+    '('            [reduce using rule 154 (unaryExpr)]
+    '['            [reduce using rule 154 (unaryExpr)]
+    $default       reduce using rule 154 (unaryExpr)
+
+
+State 136
+
+  160 postfixExpr: primary •
+
+    $default  reduce using rule 160 (postfixExpr)
+
+
+State 137
+
+  178 primary: ifExpr •
+
+    $default  reduce using rule 178 (primary)
+
+
+State 138
+
+  176 primary: whenExpr •
+
+    $default  reduce using rule 176 (primary)
+
+
+State 139
+
+  177 primary: tryExpr •
+
+    $default  reduce using rule 177 (primary)
+
+
+State 140
+
+   50 classParam: modifiers valVarOpt IDENTIFIER • ':' type defaultOpt
+
+    ':'  shift, and go to state 198
+
+
+State 141
+
+   49 classParamList: classParamList ',' classParam •
+
+    $default  reduce using rule 49 (classParamList)
+
+
+State 142
+
+   39 classDecl: modifiers KEYWORD_CLASS IDENTIFIER primaryCtorOpt $@1 superTypesOpt classBodyOpt •
+
+    $default  reduce using rule 39 (classDecl)
+
+
+State 143
+
+   59 superTypeList: superTypeList ',' • superType
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    superType   go to state 199
+    type        go to state 91
+    simpleType  go to state 79
+
+
+State 144
+
+   61 superType: type '(' • argListOpt ')'
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    $default  reduce using rule 179 (argListOpt)
+
+    expr                go to state 200
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    argListOpt          go to state 201
+    argList             go to state 202
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 145
+
+   63 classBodyOpt: '{' memberList • '}'
+   65 memberList: memberList • declaration semiOpt
+
+    '}'  shift, and go to state 203
+
+    $default  reduce using rule 16 (modifiers)
+
+    declaration   go to state 204
+    modifiers     go to state 16
+    classDecl     go to state 17
+    objectDecl    go to state 18
+    funDecl       go to state 19
+    propertyDecl  go to state 20
+
+
+State 146
+
+   77 param: modifiers IDENTIFIER ':' • type defaultOpt
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 205
+    simpleType  go to state 79
+
+
+State 147
+
+   72 retTypeOpt: ':' • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 206
+    simpleType  go to state 79
+
+
+State 148
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' retTypeOpt • @4 funBody
+
+    $default  reduce using rule 66 (@4)
+
+    @4  go to state 207
+
+
+State 149
+
+   76 paramList: paramList ',' param •
+
+    $default  reduce using rule 76 (paramList)
+
+
+State 150
+
+   90 typeArgsOpt: '<' typeList • '>'
+   94 typeList: typeList • ',' type
+
+    '>'  shift, and go to state 208
+    ','  shift, and go to state 152
+
+
+State 151
+
+   86 type: '(' typeListOpt ')' • OP_ARROW type
+
+    OP_ARROW  shift, and go to state 209
+
+
+State 152
+
+   94 typeList: typeList ',' • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 210
+    simpleType  go to state 79
+
+
+State 153
+
+   88 simpleType: simpleType '.' IDENTIFIER • typeArgsOpt
+
+    '<'  shift, and go to state 98
+
+    '<'       [reduce using rule 89 (typeArgsOpt)]
+    $default  reduce using rule 89 (typeArgsOpt)
+
+    typeArgsOpt  go to state 211
+
+
+State 154
+
+  183 ifExpr: KEYWORD_IF '(' • expr ')' controlBody
+  184       | KEYWORD_IF '(' • expr ')' controlBody KEYWORD_ELSE controlBody
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 212
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 155
+
+  187 whenSubjectOpt: '(' • expr ')'
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 213
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 156
+
+  185 whenExpr: KEYWORD_WHEN whenSubjectOpt • '{' whenEntries '}'
+
+    '{'  shift, and go to state 214
+
+
+State 157
+
+   96 block: '{' • $@5 statements '}'
+
+    $default  reduce using rule 95 ($@5)
+
+    $@5  go to state 215
+
+
+State 158
+
+  195 tryExpr: KEYWORD_TRY block • catchList
+  196        | KEYWORD_TRY block • finallyBlock
+  197        | KEYWORD_TRY block • catchList finallyBlock
+
+    KEYWORD_CATCH    shift, and go to state 216
+    KEYWORD_FINALLY  shift, and go to state 217
+
+    finallyBlock  go to state 218
+    catchList     go to state 219
+    catchClause   go to state 220
+
+
+State 159
+
+  158 unaryExpr: OP_INCR unaryExpr •
+
+    $default  reduce using rule 158 (unaryExpr)
+
+
+State 160
+
+  154 unaryExpr: postfixExpr •
+  161 postfixExpr: postfixExpr • '.' IDENTIFIER
+  162            | postfixExpr • OP_SAFE_NAV IDENTIFIER
+  163            | postfixExpr • '(' argListOpt ')'
+  164            | postfixExpr • '[' expr ']'
+  165            | postfixExpr • OP_INCR
+  166            | postfixExpr • OP_DECR
+
+    OP_SAFE_NAV  shift, and go to state 186
+    OP_INCR      shift, and go to state 192
+    OP_DECR      shift, and go to state 193
+    '.'          shift, and go to state 195
+    '('          shift, and go to state 196
+    '['          shift, and go to state 197
+
+    OP_SAFE_NAV  [reduce using rule 154 (unaryExpr)]
+    OP_INCR      [reduce using rule 154 (unaryExpr)]
+    OP_DECR      [reduce using rule 154 (unaryExpr)]
+    '.'          [reduce using rule 154 (unaryExpr)]
+    '('          [reduce using rule 154 (unaryExpr)]
+    '['          [reduce using rule 154 (unaryExpr)]
+    $default     reduce using rule 154 (unaryExpr)
+
+
+State 161
+
+  159 unaryExpr: OP_DECR unaryExpr •
+
+    $default  reduce using rule 159 (unaryExpr)
+
+
+State 162
+
+  156 unaryExpr: '+' unaryExpr •
+
+    $default  reduce using rule 156 (unaryExpr)
+
+
+State 163
+
+  155 unaryExpr: '-' unaryExpr •
+
+    $default  reduce using rule 155 (unaryExpr)
+
+
+State 164
+
+  175 primary: '(' expr • ')'
+
+    ')'  shift, and go to state 221
+
+
+State 165
+
+  157 unaryExpr: '!' unaryExpr •
+
+    $default  reduce using rule 157 (unaryExpr)
+
+
+State 166
+
+  125 logicalOrExpr: logicalOrExpr OP_OR • logicalAndExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    logicalAndExpr      go to state 222
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 167
+
+  127 logicalAndExpr: logicalAndExpr OP_AND • equalityExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    equalityExpr        go to state 223
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 168
+
+  129 equalityExpr: equalityExpr OP_EQ • relationalExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    relationalExpr      go to state 224
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 169
+
+  130 equalityExpr: equalityExpr OP_NOT_EQ • relationalExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    relationalExpr      go to state 225
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 170
+
+  134 relationalExpr: relationalExpr OP_LE • namedCheckExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    namedCheckExpr      go to state 226
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 171
+
+  135 relationalExpr: relationalExpr OP_GE • namedCheckExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    namedCheckExpr      go to state 227
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 172
+
+  132 relationalExpr: relationalExpr '<' • namedCheckExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    namedCheckExpr      go to state 228
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 173
+
+  133 relationalExpr: relationalExpr '>' • namedCheckExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    namedCheckExpr      go to state 229
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 174
+
+  138 namedCheckExpr: namedCheckExpr KEYWORD_IS • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 230
+    simpleType  go to state 79
+
+
+State 175
+
+  139 namedCheckExpr: namedCheckExpr KEYWORD_NOT_IS • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 231
+    simpleType  go to state 79
+
+
+State 176
+
+  137 namedCheckExpr: namedCheckExpr KEYWORD_IN • elvisExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    elvisExpr           go to state 232
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 177
+
+  141 elvisExpr: elvisExpr OP_ELVIS • rangeExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    rangeExpr           go to state 233
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 178
+
+  143 rangeExpr: rangeExpr OP_RANGE • additiveExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    additiveExpr        go to state 234
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 179
+
+  145 additiveExpr: additiveExpr '+' • multiplicativeExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    multiplicativeExpr  go to state 235
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 180
+
+  146 additiveExpr: additiveExpr '-' • multiplicativeExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    multiplicativeExpr  go to state 236
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 160
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 181
+
+  148 multiplicativeExpr: multiplicativeExpr '*' • asExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    asExpr       go to state 237
+    unaryExpr    go to state 134
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 182
+
+  149 multiplicativeExpr: multiplicativeExpr '/' • asExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    asExpr       go to state 238
+    unaryExpr    go to state 134
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 183
+
+  150 multiplicativeExpr: multiplicativeExpr '%' • asExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    asExpr       go to state 239
+    unaryExpr    go to state 134
+    postfixExpr  go to state 160
+    primary      go to state 136
+    ifExpr       go to state 137
+    whenExpr     go to state 138
+    tryExpr      go to state 139
+
+
+State 184
+
+  152 asExpr: asExpr KEYWORD_AS • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 240
+    simpleType  go to state 79
+
+
+State 185
+
+  153 asExpr: asExpr OP_AS_SAFE • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 241
+    simpleType  go to state 79
+
+
+State 186
+
+  162 postfixExpr: postfixExpr OP_SAFE_NAV • IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 242
+
+
+State 187
+
+  119 assignmentExpr: postfixExpr OP_ADD_ASSIGN • assignmentExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    assignmentExpr      go to state 243
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 188
+
+  120 assignmentExpr: postfixExpr OP_SUB_ASSIGN • assignmentExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    assignmentExpr      go to state 244
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 189
+
+  121 assignmentExpr: postfixExpr OP_MUL_ASSIGN • assignmentExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    assignmentExpr      go to state 245
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 190
+
+  122 assignmentExpr: postfixExpr OP_DIV_ASSIGN • assignmentExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    assignmentExpr      go to state 246
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 191
+
+  123 assignmentExpr: postfixExpr OP_MOD_ASSIGN • assignmentExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    assignmentExpr      go to state 247
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 192
+
+  165 postfixExpr: postfixExpr OP_INCR •
+
+    $default  reduce using rule 165 (postfixExpr)
+
+
+State 193
+
+  166 postfixExpr: postfixExpr OP_DECR •
+
+    $default  reduce using rule 166 (postfixExpr)
+
+
+State 194
+
+  118 assignmentExpr: postfixExpr '=' • assignmentExpr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    assignmentExpr      go to state 248
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 195
+
+  161 postfixExpr: postfixExpr '.' • IDENTIFIER
+
+    IDENTIFIER  shift, and go to state 249
+
+
+State 196
+
+  163 postfixExpr: postfixExpr '(' • argListOpt ')'
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    $default  reduce using rule 179 (argListOpt)
+
+    expr                go to state 200
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    argListOpt          go to state 250
+    argList             go to state 202
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 197
+
+  164 postfixExpr: postfixExpr '[' • expr ']'
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 251
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 198
+
+   50 classParam: modifiers valVarOpt IDENTIFIER ':' • type defaultOpt
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 252
+    simpleType  go to state 79
+
+
+State 199
+
+   59 superTypeList: superTypeList ',' superType •
+
+    $default  reduce using rule 59 (superTypeList)
+
+
+State 200
+
+  181 argList: expr •
+
+    $default  reduce using rule 181 (argList)
+
+
+State 201
+
+   61 superType: type '(' argListOpt • ')'
+
+    ')'  shift, and go to state 253
+
+
+State 202
+
+  180 argListOpt: argList •
+  182 argList: argList • ',' expr
+
+    ','  shift, and go to state 254
+
+    $default  reduce using rule 180 (argListOpt)
+
+
+State 203
+
+   63 classBodyOpt: '{' memberList '}' •
+
+    $default  reduce using rule 63 (classBodyOpt)
+
+
+State 204
+
+   65 memberList: memberList declaration • semiOpt
+
+    ';'  shift, and go to state 9
+
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 255
+
+
+State 205
+
+   77 param: modifiers IDENTIFIER ':' type • defaultOpt
+
+    '='  shift, and go to state 256
+
+    $default  reduce using rule 54 (defaultOpt)
+
+    defaultOpt  go to state 257
+
+
+State 206
+
+   72 retTypeOpt: ':' type •
+
+    $default  reduce using rule 72 (retTypeOpt)
+
+
+State 207
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' retTypeOpt @4 • funBody
+
+    '='  shift, and go to state 258
+    '{'  shift, and go to state 157
+
+    '='       [reduce using rule 68 (funBody)]
+    $default  reduce using rule 68 (funBody)
+
+    funBody  go to state 259
+    block    go to state 260
+
+
+State 208
+
+   90 typeArgsOpt: '<' typeList '>' •
+
+    $default  reduce using rule 90 (typeArgsOpt)
+
+
+State 209
+
+   86 type: '(' typeListOpt ')' OP_ARROW • type
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 261
+    simpleType  go to state 79
+
+
+State 210
+
+   94 typeList: typeList ',' type •
+
+    $default  reduce using rule 94 (typeList)
+
+
+State 211
+
+   88 simpleType: simpleType '.' IDENTIFIER typeArgsOpt •
+
+    $default  reduce using rule 88 (simpleType)
+
+
+State 212
+
+  183 ifExpr: KEYWORD_IF '(' expr • ')' controlBody
+  184       | KEYWORD_IF '(' expr • ')' controlBody KEYWORD_ELSE controlBody
+
+    ')'  shift, and go to state 262
+
+
+State 213
+
+  187 whenSubjectOpt: '(' expr • ')'
+
+    ')'  shift, and go to state 263
+
+
+State 214
+
+  185 whenExpr: KEYWORD_WHEN whenSubjectOpt '{' • whenEntries '}'
+
+    $default  reduce using rule 188 (whenEntries)
+
+    whenEntries  go to state 264
+
+
+State 215
+
+   96 block: '{' $@5 • statements '}'
+
+    $default  reduce using rule 97 (statements)
+
+    statements  go to state 265
+
+
+State 216
+
+  202 catchClause: KEYWORD_CATCH • '(' IDENTIFIER ':' type ')' $@7 block
+
+    '('  shift, and go to state 266
+
+
+State 217
+
+  198 finallyBlock: KEYWORD_FINALLY • block
+
+    '{'  shift, and go to state 157
+
+    block  go to state 267
+
+
+State 218
+
+  196 tryExpr: KEYWORD_TRY block finallyBlock •
+
+    $default  reduce using rule 196 (tryExpr)
+
+
+State 219
+
+  195 tryExpr: KEYWORD_TRY block catchList •
+  197        | KEYWORD_TRY block catchList • finallyBlock
+  200 catchList: catchList • catchClause
+
+    KEYWORD_CATCH    shift, and go to state 216
+    KEYWORD_FINALLY  shift, and go to state 217
+
+    $default  reduce using rule 195 (tryExpr)
+
+    finallyBlock  go to state 268
+    catchClause   go to state 269
+
+
+State 220
+
+  199 catchList: catchClause •
+
+    $default  reduce using rule 199 (catchList)
+
+
+State 221
+
+  175 primary: '(' expr ')' •
+
+    $default  reduce using rule 175 (primary)
+
+
+State 222
+
+  125 logicalOrExpr: logicalOrExpr OP_OR logicalAndExpr •
+  127 logicalAndExpr: logicalAndExpr • OP_AND equalityExpr
+
+    OP_AND  shift, and go to state 167
+
+    $default  reduce using rule 125 (logicalOrExpr)
+
+
+State 223
+
+  127 logicalAndExpr: logicalAndExpr OP_AND equalityExpr •
+  129 equalityExpr: equalityExpr • OP_EQ relationalExpr
+  130             | equalityExpr • OP_NOT_EQ relationalExpr
+
+    OP_EQ      shift, and go to state 168
+    OP_NOT_EQ  shift, and go to state 169
+
+    $default  reduce using rule 127 (logicalAndExpr)
+
+
+State 224
+
+  129 equalityExpr: equalityExpr OP_EQ relationalExpr •
+  132 relationalExpr: relationalExpr • '<' namedCheckExpr
+  133               | relationalExpr • '>' namedCheckExpr
+  134               | relationalExpr • OP_LE namedCheckExpr
+  135               | relationalExpr • OP_GE namedCheckExpr
+
+    OP_LE  shift, and go to state 170
+    OP_GE  shift, and go to state 171
+    '<'    shift, and go to state 172
+    '>'    shift, and go to state 173
+
+    $default  reduce using rule 129 (equalityExpr)
+
+
+State 225
+
+  130 equalityExpr: equalityExpr OP_NOT_EQ relationalExpr •
+  132 relationalExpr: relationalExpr • '<' namedCheckExpr
+  133               | relationalExpr • '>' namedCheckExpr
+  134               | relationalExpr • OP_LE namedCheckExpr
+  135               | relationalExpr • OP_GE namedCheckExpr
+
+    OP_LE  shift, and go to state 170
+    OP_GE  shift, and go to state 171
+    '<'    shift, and go to state 172
+    '>'    shift, and go to state 173
+
+    $default  reduce using rule 130 (equalityExpr)
+
+
+State 226
+
+  134 relationalExpr: relationalExpr OP_LE namedCheckExpr •
+  137 namedCheckExpr: namedCheckExpr • KEYWORD_IN elvisExpr
+  138               | namedCheckExpr • KEYWORD_IS type
+  139               | namedCheckExpr • KEYWORD_NOT_IS type
+
+    KEYWORD_IS      shift, and go to state 174
+    KEYWORD_NOT_IS  shift, and go to state 175
+    KEYWORD_IN      shift, and go to state 176
+
+    $default  reduce using rule 134 (relationalExpr)
+
+
+State 227
+
+  135 relationalExpr: relationalExpr OP_GE namedCheckExpr •
+  137 namedCheckExpr: namedCheckExpr • KEYWORD_IN elvisExpr
+  138               | namedCheckExpr • KEYWORD_IS type
+  139               | namedCheckExpr • KEYWORD_NOT_IS type
+
+    KEYWORD_IS      shift, and go to state 174
+    KEYWORD_NOT_IS  shift, and go to state 175
+    KEYWORD_IN      shift, and go to state 176
+
+    $default  reduce using rule 135 (relationalExpr)
+
+
+State 228
+
+  132 relationalExpr: relationalExpr '<' namedCheckExpr •
+  137 namedCheckExpr: namedCheckExpr • KEYWORD_IN elvisExpr
+  138               | namedCheckExpr • KEYWORD_IS type
+  139               | namedCheckExpr • KEYWORD_NOT_IS type
+
+    KEYWORD_IS      shift, and go to state 174
+    KEYWORD_NOT_IS  shift, and go to state 175
+    KEYWORD_IN      shift, and go to state 176
+
+    $default  reduce using rule 132 (relationalExpr)
+
+
+State 229
+
+  133 relationalExpr: relationalExpr '>' namedCheckExpr •
+  137 namedCheckExpr: namedCheckExpr • KEYWORD_IN elvisExpr
+  138               | namedCheckExpr • KEYWORD_IS type
+  139               | namedCheckExpr • KEYWORD_NOT_IS type
+
+    KEYWORD_IS      shift, and go to state 174
+    KEYWORD_NOT_IS  shift, and go to state 175
+    KEYWORD_IN      shift, and go to state 176
+
+    $default  reduce using rule 133 (relationalExpr)
+
+
+State 230
+
+  138 namedCheckExpr: namedCheckExpr KEYWORD_IS type •
+
+    $default  reduce using rule 138 (namedCheckExpr)
+
+
+State 231
+
+  139 namedCheckExpr: namedCheckExpr KEYWORD_NOT_IS type •
+
+    $default  reduce using rule 139 (namedCheckExpr)
+
+
+State 232
+
+  137 namedCheckExpr: namedCheckExpr KEYWORD_IN elvisExpr •
+  141 elvisExpr: elvisExpr • OP_ELVIS rangeExpr
+
+    OP_ELVIS  shift, and go to state 177
+
+    $default  reduce using rule 137 (namedCheckExpr)
+
+
+State 233
+
+  141 elvisExpr: elvisExpr OP_ELVIS rangeExpr •
+  143 rangeExpr: rangeExpr • OP_RANGE additiveExpr
+
+    OP_RANGE  shift, and go to state 178
+
+    $default  reduce using rule 141 (elvisExpr)
+
+
+State 234
+
+  143 rangeExpr: rangeExpr OP_RANGE additiveExpr •
+  145 additiveExpr: additiveExpr • '+' multiplicativeExpr
+  146             | additiveExpr • '-' multiplicativeExpr
+
+    '+'  shift, and go to state 179
+    '-'  shift, and go to state 180
+
+    $default  reduce using rule 143 (rangeExpr)
+
+
+State 235
+
+  145 additiveExpr: additiveExpr '+' multiplicativeExpr •
+  148 multiplicativeExpr: multiplicativeExpr • '*' asExpr
+  149                   | multiplicativeExpr • '/' asExpr
+  150                   | multiplicativeExpr • '%' asExpr
+
+    '*'  shift, and go to state 181
+    '/'  shift, and go to state 182
+    '%'  shift, and go to state 183
+
+    $default  reduce using rule 145 (additiveExpr)
+
+
+State 236
+
+  146 additiveExpr: additiveExpr '-' multiplicativeExpr •
+  148 multiplicativeExpr: multiplicativeExpr • '*' asExpr
+  149                   | multiplicativeExpr • '/' asExpr
+  150                   | multiplicativeExpr • '%' asExpr
+
+    '*'  shift, and go to state 181
+    '/'  shift, and go to state 182
+    '%'  shift, and go to state 183
+
+    $default  reduce using rule 146 (additiveExpr)
+
+
+State 237
+
+  148 multiplicativeExpr: multiplicativeExpr '*' asExpr •
+  152 asExpr: asExpr • KEYWORD_AS type
+  153       | asExpr • OP_AS_SAFE type
+
+    KEYWORD_AS  shift, and go to state 184
+    OP_AS_SAFE  shift, and go to state 185
+
+    $default  reduce using rule 148 (multiplicativeExpr)
+
+
+State 238
+
+  149 multiplicativeExpr: multiplicativeExpr '/' asExpr •
+  152 asExpr: asExpr • KEYWORD_AS type
+  153       | asExpr • OP_AS_SAFE type
+
+    KEYWORD_AS  shift, and go to state 184
+    OP_AS_SAFE  shift, and go to state 185
+
+    $default  reduce using rule 149 (multiplicativeExpr)
+
+
+State 239
+
+  150 multiplicativeExpr: multiplicativeExpr '%' asExpr •
+  152 asExpr: asExpr • KEYWORD_AS type
+  153       | asExpr • OP_AS_SAFE type
+
+    KEYWORD_AS  shift, and go to state 184
+    OP_AS_SAFE  shift, and go to state 185
+
+    $default  reduce using rule 150 (multiplicativeExpr)
+
+
+State 240
+
+  152 asExpr: asExpr KEYWORD_AS type •
+
+    $default  reduce using rule 152 (asExpr)
+
+
+State 241
+
+  153 asExpr: asExpr OP_AS_SAFE type •
+
+    $default  reduce using rule 153 (asExpr)
+
+
+State 242
+
+  162 postfixExpr: postfixExpr OP_SAFE_NAV IDENTIFIER •
+
+    $default  reduce using rule 162 (postfixExpr)
+
+
+State 243
+
+  119 assignmentExpr: postfixExpr OP_ADD_ASSIGN assignmentExpr •
+
+    $default  reduce using rule 119 (assignmentExpr)
+
+
+State 244
+
+  120 assignmentExpr: postfixExpr OP_SUB_ASSIGN assignmentExpr •
+
+    $default  reduce using rule 120 (assignmentExpr)
+
+
+State 245
+
+  121 assignmentExpr: postfixExpr OP_MUL_ASSIGN assignmentExpr •
+
+    $default  reduce using rule 121 (assignmentExpr)
+
+
+State 246
+
+  122 assignmentExpr: postfixExpr OP_DIV_ASSIGN assignmentExpr •
+
+    $default  reduce using rule 122 (assignmentExpr)
+
+
+State 247
+
+  123 assignmentExpr: postfixExpr OP_MOD_ASSIGN assignmentExpr •
+
+    $default  reduce using rule 123 (assignmentExpr)
+
+
+State 248
+
+  118 assignmentExpr: postfixExpr '=' assignmentExpr •
+
+    $default  reduce using rule 118 (assignmentExpr)
+
+
+State 249
+
+  161 postfixExpr: postfixExpr '.' IDENTIFIER •
+
+    $default  reduce using rule 161 (postfixExpr)
+
+
+State 250
+
+  163 postfixExpr: postfixExpr '(' argListOpt • ')'
+
+    ')'  shift, and go to state 270
+
+
+State 251
+
+  164 postfixExpr: postfixExpr '[' expr • ']'
+
+    ']'  shift, and go to state 271
+
+
+State 252
+
+   50 classParam: modifiers valVarOpt IDENTIFIER ':' type • defaultOpt
+
+    '='  shift, and go to state 256
+
+    $default  reduce using rule 54 (defaultOpt)
+
+    defaultOpt  go to state 272
+
+
+State 253
+
+   61 superType: type '(' argListOpt ')' •
+
+    $default  reduce using rule 61 (superType)
+
+
+State 254
+
+  182 argList: argList ',' • expr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 273
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 255
+
+   65 memberList: memberList declaration semiOpt •
+
+    $default  reduce using rule 65 (memberList)
+
+
+State 256
+
+   55 defaultOpt: '=' • expr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 274
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 257
+
+   77 param: modifiers IDENTIFIER ':' type defaultOpt •
+
+    $default  reduce using rule 77 (param)
+
+
+State 258
+
+   70 funBody: '=' • expr
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 275
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 259
+
+   67 funDecl: modifiers KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' retTypeOpt @4 funBody •
+
+    $default  reduce using rule 67 (funDecl)
+
+
+State 260
+
+   69 funBody: block •
+
+    $default  reduce using rule 69 (funBody)
+
+
+State 261
+
+   86 type: '(' typeListOpt ')' OP_ARROW type •
+
+    $default  reduce using rule 86 (type)
+
+
+State 262
+
+  183 ifExpr: KEYWORD_IF '(' expr ')' • controlBody
+  184       | KEYWORD_IF '(' expr ')' • controlBody KEYWORD_ELSE controlBody
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 290
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 263
+
+  187 whenSubjectOpt: '(' expr ')' •
+
+    $default  reduce using rule 187 (whenSubjectOpt)
+
+
+State 264
+
+  185 whenExpr: KEYWORD_WHEN whenSubjectOpt '{' whenEntries • '}'
+  189 whenEntries: whenEntries • whenEntry
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_ELSE    shift, and go to state 292
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '}'             shift, and go to state 293
+    '!'             shift, and go to state 121
+
+    expr                go to state 294
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    whenEntry           go to state 295
+    whenCondList        go to state 296
+    whenCond            go to state 297
+    tryExpr             go to state 139
+
+
+State 265
+
+   96 block: '{' $@5 statements • '}'
+   98 statements: statements • statement
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '}'               shift, and go to state 298
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    statement           go to state 299
+    iterationStatement  go to state 289
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 266
+
+  202 catchClause: KEYWORD_CATCH '(' • IDENTIFIER ':' type ')' $@7 block
+
+    IDENTIFIER  shift, and go to state 300
+
+
+State 267
+
+  198 finallyBlock: KEYWORD_FINALLY block •
+
+    $default  reduce using rule 198 (finallyBlock)
+
+
+State 268
+
+  197 tryExpr: KEYWORD_TRY block catchList finallyBlock •
+
+    $default  reduce using rule 197 (tryExpr)
+
+
+State 269
+
+  200 catchList: catchList catchClause •
+
+    $default  reduce using rule 200 (catchList)
+
+
+State 270
+
+  163 postfixExpr: postfixExpr '(' argListOpt ')' •
+
+    $default  reduce using rule 163 (postfixExpr)
+
+
+State 271
+
+  164 postfixExpr: postfixExpr '[' expr ']' •
+
+    $default  reduce using rule 164 (postfixExpr)
+
+
+State 272
+
+   50 classParam: modifiers valVarOpt IDENTIFIER ':' type defaultOpt •
+
+    $default  reduce using rule 50 (classParam)
+
+
+State 273
+
+  182 argList: argList ',' expr •
+
+    $default  reduce using rule 182 (argList)
+
+
+State 274
+
+   55 defaultOpt: '=' expr •
+
+    $default  reduce using rule 55 (defaultOpt)
+
+
+State 275
+
+   70 funBody: '=' expr •
+
+    $default  reduce using rule 70 (funBody)
+
+
+State 276
+
+  113 iterationStatement: KEYWORD_FOR • '(' IDENTIFIER KEYWORD_IN expr ')' $@6 controlBody
+
+    '('  shift, and go to state 301
+
+
+State 277
+
+  110 iterationStatement: KEYWORD_WHILE • '(' expr ')' controlBody
+
+    '('  shift, and go to state 302
+
+
+State 278
+
+  111 iterationStatement: KEYWORD_DO • controlBody KEYWORD_WHILE '(' expr ')' semiOpt
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 303
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 279
+
+  102 statement: KEYWORD_RETURN • exprOpt semiOpt
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    IDENTIFIER      [reduce using rule 108 (exprOpt)]
+    INT_CONST       [reduce using rule 108 (exprOpt)]
+    FLOAT_CONST     [reduce using rule 108 (exprOpt)]
+    CHAR_CONST      [reduce using rule 108 (exprOpt)]
+    STRING_LITERAL  [reduce using rule 108 (exprOpt)]
+    BOOL_CONST      [reduce using rule 108 (exprOpt)]
+    KEYWORD_IF      [reduce using rule 108 (exprOpt)]
+    KEYWORD_WHEN    [reduce using rule 108 (exprOpt)]
+    KEYWORD_TRY     [reduce using rule 108 (exprOpt)]
+    KEYWORD_THIS    [reduce using rule 108 (exprOpt)]
+    NULL_CONST      [reduce using rule 108 (exprOpt)]
+    OP_INCR         [reduce using rule 108 (exprOpt)]
+    OP_DECR         [reduce using rule 108 (exprOpt)]
+    '+'             [reduce using rule 108 (exprOpt)]
+    '-'             [reduce using rule 108 (exprOpt)]
+    '('             [reduce using rule 108 (exprOpt)]
+    '!'             [reduce using rule 108 (exprOpt)]
+    $default        reduce using rule 108 (exprOpt)
+
+    exprOpt             go to state 304
+    expr                go to state 305
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 280
+
+  103 statement: KEYWORD_BREAK • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 306
+
+
+State 281
+
+  104 statement: KEYWORD_CONTINUE • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 307
+
+
+State 282
+
+  105 statement: KEYWORD_THROW • expr semiOpt
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 308
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 283
+
+  107 statement: ';' •
+
+    $default  reduce using rule 107 (statement)
+
+
+State 284
+
+   17 modifiers: modifiers • modifier
+   67 funDecl: modifiers • KEYWORD_FUN IDENTIFIER '(' paramListOpt ')' retTypeOpt @4 funBody
+   78 propertyDecl: modifiers • KEYWORD_VAL IDENTIFIER typeAnnOpt initOpt
+   79             | modifiers • KEYWORD_VAR IDENTIFIER typeAnnOpt initOpt
+
+    KEYWORD_FUN     shift, and go to state 26
+    KEYWORD_VAL     shift, and go to state 27
+    KEYWORD_VAR     shift, and go to state 28
+    MOD_PUBLIC      shift, and go to state 29
+    MOD_PRIVATE     shift, and go to state 30
+    MOD_PROTECTED   shift, and go to state 31
+    MOD_INTERNAL    shift, and go to state 32
+    MOD_ABSTRACT    shift, and go to state 33
+    MOD_FINAL       shift, and go to state 34
+    MOD_OPEN        shift, and go to state 35
+    MOD_OVERRIDE    shift, and go to state 36
+    MOD_CONST       shift, and go to state 37
+    MOD_LATEINIT    shift, and go to state 38
+    MOD_ENUM        shift, and go to state 39
+    MOD_SEALED      shift, and go to state 40
+    MOD_DATA        shift, and go to state 41
+    MOD_INNER       shift, and go to state 42
+    MOD_INLINE      shift, and go to state 43
+    MOD_SUSPEND     shift, and go to state 44
+    MOD_OPERATOR    shift, and go to state 45
+    MOD_VARARG      shift, and go to state 46
+    MOD_ANNOTATION  shift, and go to state 47
+    MOD_INFIX       shift, and go to state 48
+
+    modifier  go to state 49
+
+
+State 285
+
+  100 statement: funDecl • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 309
+
+
+State 286
+
+   99 statement: propertyDecl • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 310
+
+
+State 287
+
+  114 controlBody: block •
+
+    $default  reduce using rule 114 (controlBody)
+
+
+State 288
+
+  115 controlBody: statement •
+
+    $default  reduce using rule 115 (controlBody)
+
+
+State 289
+
+  101 statement: iterationStatement •
+
+    $default  reduce using rule 101 (statement)
+
+
+State 290
+
+  183 ifExpr: KEYWORD_IF '(' expr ')' controlBody •
+  184       | KEYWORD_IF '(' expr ')' controlBody • KEYWORD_ELSE controlBody
+
+    KEYWORD_ELSE  shift, and go to state 311
+
+    $default  reduce using rule 183 (ifExpr)
+
+
+State 291
+
+  106 statement: expr • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 312
+
+
+State 292
+
+  191 whenEntry: KEYWORD_ELSE • OP_ARROW controlBody semiOpt
+
+    OP_ARROW  shift, and go to state 313
+
+
+State 293
+
+  185 whenExpr: KEYWORD_WHEN whenSubjectOpt '{' whenEntries '}' •
+
+    $default  reduce using rule 185 (whenExpr)
+
+
+State 294
+
+  194 whenCond: expr •
+
+    $default  reduce using rule 194 (whenCond)
+
+
+State 295
+
+  189 whenEntries: whenEntries whenEntry •
+
+    $default  reduce using rule 189 (whenEntries)
+
+
+State 296
+
+  190 whenEntry: whenCondList • OP_ARROW controlBody semiOpt
+  193 whenCondList: whenCondList • ',' whenCond
+
+    OP_ARROW  shift, and go to state 314
+    ','       shift, and go to state 315
+
+
+State 297
+
+  192 whenCondList: whenCond •
+
+    $default  reduce using rule 192 (whenCondList)
+
+
+State 298
+
+   96 block: '{' $@5 statements '}' •
+
+    $default  reduce using rule 96 (block)
+
+
+State 299
+
+   98 statements: statements statement •
+
+    $default  reduce using rule 98 (statements)
+
+
+State 300
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER • ':' type ')' $@7 block
+
+    ':'  shift, and go to state 316
+
+
+State 301
+
+  113 iterationStatement: KEYWORD_FOR '(' • IDENTIFIER KEYWORD_IN expr ')' $@6 controlBody
+
+    IDENTIFIER  shift, and go to state 317
+
+
+State 302
+
+  110 iterationStatement: KEYWORD_WHILE '(' • expr ')' controlBody
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 318
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 303
+
+  111 iterationStatement: KEYWORD_DO controlBody • KEYWORD_WHILE '(' expr ')' semiOpt
+
+    KEYWORD_WHILE  shift, and go to state 319
+
+
+State 304
+
+  102 statement: KEYWORD_RETURN exprOpt • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 320
+
+
+State 305
+
+  109 exprOpt: expr •
+
+    $default  reduce using rule 109 (exprOpt)
+
+
+State 306
+
+  103 statement: KEYWORD_BREAK semiOpt •
+
+    $default  reduce using rule 103 (statement)
+
+
+State 307
+
+  104 statement: KEYWORD_CONTINUE semiOpt •
+
+    $default  reduce using rule 104 (statement)
+
+
+State 308
+
+  105 statement: KEYWORD_THROW expr • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 321
+
+
+State 309
+
+  100 statement: funDecl semiOpt •
+
+    $default  reduce using rule 100 (statement)
+
+
+State 310
+
+   99 statement: propertyDecl semiOpt •
+
+    $default  reduce using rule 99 (statement)
+
+
+State 311
+
+  184 ifExpr: KEYWORD_IF '(' expr ')' controlBody KEYWORD_ELSE • controlBody
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 322
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 312
+
+  106 statement: expr semiOpt •
+
+    $default  reduce using rule 106 (statement)
+
+
+State 313
+
+  191 whenEntry: KEYWORD_ELSE OP_ARROW • controlBody semiOpt
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 323
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 314
+
+  190 whenEntry: whenCondList OP_ARROW • controlBody semiOpt
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 324
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 315
+
+  193 whenCondList: whenCondList ',' • whenCond
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 294
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    whenCond            go to state 325
+    tryExpr             go to state 139
+
+
+State 316
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER ':' • type ')' $@7 block
+
+    IDENTIFIER  shift, and go to state 76
+    '('         shift, and go to state 77
+
+    type        go to state 326
+    simpleType  go to state 79
+
+
+State 317
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER • KEYWORD_IN expr ')' $@6 controlBody
+
+    KEYWORD_IN  shift, and go to state 327
+
+
+State 318
+
+  110 iterationStatement: KEYWORD_WHILE '(' expr • ')' controlBody
+
+    ')'  shift, and go to state 328
+
+
+State 319
+
+  111 iterationStatement: KEYWORD_DO controlBody KEYWORD_WHILE • '(' expr ')' semiOpt
+
+    '('  shift, and go to state 329
+
+
+State 320
+
+  102 statement: KEYWORD_RETURN exprOpt semiOpt •
+
+    $default  reduce using rule 102 (statement)
+
+
+State 321
+
+  105 statement: KEYWORD_THROW expr semiOpt •
+
+    $default  reduce using rule 105 (statement)
+
+
+State 322
+
+  184 ifExpr: KEYWORD_IF '(' expr ')' controlBody KEYWORD_ELSE controlBody •
+
+    $default  reduce using rule 184 (ifExpr)
+
+
+State 323
+
+  191 whenEntry: KEYWORD_ELSE OP_ARROW controlBody • semiOpt
+
+    ';'  shift, and go to state 9
+
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 330
+
+
+State 324
+
+  190 whenEntry: whenCondList OP_ARROW controlBody • semiOpt
+
+    ';'  shift, and go to state 9
+
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 331
+
+
+State 325
+
+  193 whenCondList: whenCondList ',' whenCond •
+
+    $default  reduce using rule 193 (whenCondList)
+
+
+State 326
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER ':' type • ')' $@7 block
+
+    ')'  shift, and go to state 332
+
+
+State 327
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER KEYWORD_IN • expr ')' $@6 controlBody
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 333
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 328
+
+  110 iterationStatement: KEYWORD_WHILE '(' expr ')' • controlBody
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 334
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 329
+
+  111 iterationStatement: KEYWORD_DO controlBody KEYWORD_WHILE '(' • expr ')' semiOpt
+
+    IDENTIFIER      shift, and go to state 105
+    INT_CONST       shift, and go to state 106
+    FLOAT_CONST     shift, and go to state 107
+    CHAR_CONST      shift, and go to state 108
+    STRING_LITERAL  shift, and go to state 109
+    BOOL_CONST      shift, and go to state 110
+    KEYWORD_IF      shift, and go to state 111
+    KEYWORD_WHEN    shift, and go to state 112
+    KEYWORD_TRY     shift, and go to state 113
+    KEYWORD_THIS    shift, and go to state 114
+    NULL_CONST      shift, and go to state 115
+    OP_INCR         shift, and go to state 116
+    OP_DECR         shift, and go to state 117
+    '+'             shift, and go to state 118
+    '-'             shift, and go to state 119
+    '('             shift, and go to state 120
+    '!'             shift, and go to state 121
+
+    expr                go to state 335
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 330
+
+  191 whenEntry: KEYWORD_ELSE OP_ARROW controlBody semiOpt •
+
+    $default  reduce using rule 191 (whenEntry)
+
+
+State 331
+
+  190 whenEntry: whenCondList OP_ARROW controlBody semiOpt •
+
+    $default  reduce using rule 190 (whenEntry)
+
+
+State 332
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER ':' type ')' • $@7 block
+
+    $default  reduce using rule 201 ($@7)
+
+    $@7  go to state 336
+
+
+State 333
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER KEYWORD_IN expr • ')' $@6 controlBody
+
+    ')'  shift, and go to state 337
+
+
+State 334
+
+  110 iterationStatement: KEYWORD_WHILE '(' expr ')' controlBody •
+
+    $default  reduce using rule 110 (iterationStatement)
+
+
+State 335
+
+  111 iterationStatement: KEYWORD_DO controlBody KEYWORD_WHILE '(' expr • ')' semiOpt
+
+    ')'  shift, and go to state 338
+
+
+State 336
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER ':' type ')' $@7 • block
+
+    '{'  shift, and go to state 157
+
+    block  go to state 339
+
+
+State 337
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER KEYWORD_IN expr ')' • $@6 controlBody
+
+    $default  reduce using rule 112 ($@6)
+
+    $@6  go to state 340
+
+
+State 338
+
+  111 iterationStatement: KEYWORD_DO controlBody KEYWORD_WHILE '(' expr ')' • semiOpt
+
+    ';'  shift, and go to state 9
+
+    ';'       [reduce using rule 8 (semiOpt)]
+    $default  reduce using rule 8 (semiOpt)
+
+    semiOpt  go to state 341
+
+
+State 339
+
+  202 catchClause: KEYWORD_CATCH '(' IDENTIFIER ':' type ')' $@7 block •
+
+    $default  reduce using rule 202 (catchClause)
+
+
+State 340
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER KEYWORD_IN expr ')' $@6 • controlBody
+
+    IDENTIFIER        shift, and go to state 105
+    INT_CONST         shift, and go to state 106
+    FLOAT_CONST       shift, and go to state 107
+    CHAR_CONST        shift, and go to state 108
+    STRING_LITERAL    shift, and go to state 109
+    BOOL_CONST        shift, and go to state 110
+    KEYWORD_IF        shift, and go to state 111
+    KEYWORD_WHEN      shift, and go to state 112
+    KEYWORD_FOR       shift, and go to state 276
+    KEYWORD_WHILE     shift, and go to state 277
+    KEYWORD_DO        shift, and go to state 278
+    KEYWORD_RETURN    shift, and go to state 279
+    KEYWORD_BREAK     shift, and go to state 280
+    KEYWORD_CONTINUE  shift, and go to state 281
+    KEYWORD_TRY       shift, and go to state 113
+    KEYWORD_THROW     shift, and go to state 282
+    KEYWORD_THIS      shift, and go to state 114
+    NULL_CONST        shift, and go to state 115
+    OP_INCR           shift, and go to state 116
+    OP_DECR           shift, and go to state 117
+    '+'               shift, and go to state 118
+    '-'               shift, and go to state 119
+    ';'               shift, and go to state 283
+    '('               shift, and go to state 120
+    '{'               shift, and go to state 157
+    '!'               shift, and go to state 121
+
+    $default  reduce using rule 16 (modifiers)
+
+    modifiers           go to state 284
+    funDecl             go to state 285
+    propertyDecl        go to state 286
+    block               go to state 287
+    statement           go to state 288
+    iterationStatement  go to state 289
+    controlBody         go to state 342
+    expr                go to state 291
+    assignmentExpr      go to state 123
+    logicalOrExpr       go to state 124
+    logicalAndExpr      go to state 125
+    equalityExpr        go to state 126
+    relationalExpr      go to state 127
+    namedCheckExpr      go to state 128
+    elvisExpr           go to state 129
+    rangeExpr           go to state 130
+    additiveExpr        go to state 131
+    multiplicativeExpr  go to state 132
+    asExpr              go to state 133
+    unaryExpr           go to state 134
+    postfixExpr         go to state 135
+    primary             go to state 136
+    ifExpr              go to state 137
+    whenExpr            go to state 138
+    tryExpr             go to state 139
+
+
+State 341
+
+  111 iterationStatement: KEYWORD_DO controlBody KEYWORD_WHILE '(' expr ')' semiOpt •
+
+    $default  reduce using rule 111 (iterationStatement)
+
+
+State 342
+
+  113 iterationStatement: KEYWORD_FOR '(' IDENTIFIER KEYWORD_IN expr ')' $@6 controlBody •
+
+    $default  reduce using rule 113 (iterationStatement)

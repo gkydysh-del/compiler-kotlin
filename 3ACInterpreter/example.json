@@ -1,0 +1,28 @@
+{
+    "pc": 46,
+    "global_memory": {
+        "G_VAR1": 10.0,
+        "G_VAR2": 20,
+        "a": "'c'",
+        "MY_POINT_PTR": 0,
+        "TEMP_X": 10.0,
+        "TEMP_Y_ADDR": 1,
+        "TEMP_Y": 20,
+        "RESULT_DIST": 30.0,
+        "NEW_X": 100,
+        "_IGNORED_RETVAL": 0,
+        "TEMP_X_NEW": 100,
+        "RESULT_DIST_NEW": 120,
+        "VAL_A": 50,
+        "PTR_TO_A": 2,
+        "VAL_FROM_PTR": 50,
+        "NEW_VAL": 99,
+        "VAL_FROM_PTR_NEW": 99
+    },
+    "call_stack": [],
+    "heap": {
+        "0": 100,
+        "1": 20,
+        "2": 99
+    }
+}

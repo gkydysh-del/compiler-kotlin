@@ -1,0 +1,115 @@
+# Main Program Section
+# Global variables
+CONST_ASSIGN G_VAR1, 10.0
+CONST_ASSIGN G_VAR2, 20
+CONST_ASSIGN a,'c'
+# The main program
+MAIN:
+    PRINT "Starting Program"
+
+    # Call MAKE_POINT to create a point (5, 10)
+    PARAM G_VAR1
+    PARAM G_VAR2
+    CALL MAKE_POINT, 2, MY_POINT_PTR
+    PRINT "Created Point at address:"
+    PRINT MY_POINT_PTR
+
+    # Access and print values from the created point
+    DEREF_LOAD TEMP_X, MY_POINT_PTR
+    PRINT "Point X (initially):"
+    PRINT TEMP_X
+    ADD TEMP_Y_ADDR, MY_POINT_PTR, 1
+    DEREF_LOAD TEMP_Y, TEMP_Y_ADDR
+    PRINT "Point Y (initially):"
+    PRINT TEMP_Y
+
+    # Call CALC_DIST with the point pointer
+    PARAM MY_POINT_PTR
+    CALL CALC_DIST, 1, RESULT_DIST
+    PRINT "Distance (x+y) initially:"
+    PRINT RESULT_DIST
+
+    # Modify the point's X value using MODIFY_X
+    CONST_ASSIGN NEW_X, 100
+    PARAM MY_POINT_PTR
+    PARAM NEW_X
+    CALL MODIFY_X, 2, _IGNORED_RETVAL
+    PRINT "Modified Point X to 100"
+
+    # Re-access and print values from the modified point
+    DEREF_LOAD TEMP_X_NEW, MY_POINT_PTR
+    PRINT "Point X (modified):"
+    PRINT TEMP_X_NEW
+
+    # Re-calculate distance
+    PARAM MY_POINT_PTR
+    CALL CALC_DIST, 1, RESULT_DIST_NEW
+    PRINT "Distance (x+y) after modification:"
+    PRINT RESULT_DIST_NEW
+
+    # Demonstrate basic pointer indirection (ADDR_OF and DEREF_LOAD/STORE)
+    CONST_ASSIGN VAL_A, 50
+    ADDR_OF PTR_TO_A, VAL_A
+    PRINT "Value A:"
+    PRINT VAL_A
+    PRINT "Address of A (on heap):"
+    PRINT PTR_TO_A
+
+    DEREF_LOAD VAL_FROM_PTR, PTR_TO_A
+    PRINT "Value loaded from PTR_TO_A:"
+    PRINT VAL_FROM_PTR
+
+    CONST_ASSIGN NEW_VAL, 99
+    DEREF_STORE PTR_TO_A, NEW_VAL
+    PRINT "Value at PTR_TO_A changed to 99"
+
+    DEREF_LOAD VAL_FROM_PTR_NEW, PTR_TO_A
+    PRINT "New value loaded from PTR_TO_A:"
+    PRINT VAL_FROM_PTR_NEW
+
+    # Demonstrate a conditional jump
+    CONST_ASSIGN FLAG, TRUE
+    JUMPT LABEL_TRUE, FLAG
+    PRINT "This should not print if FLAG is TRUE"
+    JUMP END_CONDITIONAL
+
+LABEL_TRUE:
+    PRINT "FLAG was TRUE!"
+
+END_CONDITIONAL:
+    # Free the allocated point
+    FREE_HEAP MY_POINT_PTR
+    PRINT "Freed MY_POINT_PTR"
+
+    HALT
+
+# Define a struct-like ADT: Point { int x; int y; }
+# A Point will occupy 2 heap slots.
+
+# Function to create a Point object on the heap
+# ARG0: x_val, ARG1: y_val
+# Returns the address of the new Point object
+MAKE_POINT:
+    ALLOC_HEAP P_PTR, 2
+    DEREF_STORE P_PTR, ARG0
+    ADD T1, P_PTR, 1
+    DEREF_STORE T1, ARG1
+    RETURN P_PTR
+
+# Function to calculate distance (simplified: sum of x and y)
+# ARG0: point_ptr (address of a Point object)
+# Returns x + y
+CALC_DIST:
+    DEREF_LOAD T_X, ARG0
+    ADD T_Y_ADDR, ARG0, 1
+    DEREF_LOAD T_Y, T_Y_ADDR
+    ADD DIST_RES, T_X, T_Y
+    RETURN DIST_RES
+
+# Function to modify a Point's x value directly via pointer
+# ARG0: point_ptr, ARG1: new_x_val
+MODIFY_X:
+    DEREF_STORE ARG0, ARG1
+    RETURN 0
+
+

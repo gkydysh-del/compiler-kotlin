@@ -1,0 +1,323 @@
+Parsing completed successfully.
+
+--- Unique Identifiers (lexer) ---
+  q
+  w
+  later
+  Exception
+  e
+  t
+  z
+  sq
+  i
+  y
+  x
+  main
+  sum
+  b
+  a
+  add
+  println
+  m
+  log
+  Logger
+  area
+  Shape
+  helper
+  birthday
+  msg
+  greeting
+  greet
+  tag
+  nick
+  Int
+  age
+  String
+  name
+  Person
+  counter
+  Double
+  PI
+  demo
+-----------------------------------------
+
+================ Kotlin Symbol Table ================
+Scope: builtin (53 predefined names, hidden)
+    Scope: global 'file' (level 1)
+      val        PI           type: Double                             mods: -                  line 4
+      var        counter      type: Int                                mods: -                  line 6
+      class      Person       type: -                                  mods: -                  line 6
+      interface  Shape        type: -                                  mods: -                  line 20
+      object     Logger       type: -                                  mods: -                  line 24
+      fun        add          type: (a: Int, b: Int) -> Int            mods: -                  line 30
+      fun        add          type: (a: Double, b: Double) -> Double   mods: -                  line 35
+      fun        main         type: () -> Unit                         mods: -                  line 39
+      fun        later        type: () -> Unit                         mods: -                  line 55
+        Scope: constructor-params 'Person' (level 2)
+          param      nick         type: String?                            mods: -                  line 6
+            Scope: class-body 'Person' (level 3)
+              val        name         type: String                             mods: -                  line 6
+              var        age          type: Int                                mods: -                  line 6
+              val        tag          type: String?                            mods: -                  line 8
+              fun        greet        type: (greeting: String) -> String       mods: -                  line 8
+              fun        birthday     type: () -> Unit                         mods: -                  line 12
+              fun        helper       type: () -> Unit                         mods: -                  line 16
+                Scope: function-params 'greet' (level 4)
+                  param      greeting     type: String                             mods: -                  line 8
+                    Scope: block 'block' (level 5)
+                      val        msg          type: <inferred>                         mods: -                  line 10
+                Scope: function-params 'birthday' (level 4)
+                  (no symbols)
+                    Scope: block 'block' (level 5)
+                      (no symbols)
+                Scope: function-params 'helper' (level 4)
+                  (no symbols)
+                    Scope: block 'block' (level 5)
+                      (no symbols)
+        Scope: class-body 'Shape' (level 2)
+          fun        area         type: () -> Double                       mods: -                  line 22
+            Scope: function-params 'area' (level 3)
+              (no symbols)
+        Scope: class-body 'Logger' (level 2)
+          fun        log          type: (m: String) -> Unit                mods: -                  line 25
+            Scope: function-params 'log' (level 3)
+              param      m            type: String                             mods: -                  line 25
+                Scope: block 'block' (level 4)
+                  (no symbols)
+        Scope: function-params 'add' (level 2)
+          param      a            type: Int                                mods: -                  line 30
+          param      b            type: Int                                mods: -                  line 30
+            Scope: block 'block' (level 3)
+              val        sum          type: <inferred>                         mods: -                  line 32
+        Scope: function-params 'add' (level 2)
+          param      a            type: Double                             mods: -                  line 35
+          param      b            type: Double                             mods: -                  line 35
+            Scope: block 'block' (level 3)
+              (no symbols)
+        Scope: function-params 'main' (level 2)
+          (no symbols)
+            Scope: block 'block' (level 3)
+              val        x            type: Int                                mods: -                  line 41
+              var        y            type: <inferred>                         mods: -                  line 42
+                Scope: block 'for' (level 4)
+                  val        i            type: <inferred>                         mods: -                  line 42
+                    Scope: block 'block' (level 5)
+                      val        sq           type: <inferred>                         mods: -                  line 44
+                Scope: block 'block' (level 4)
+                  var        z            type: <inferred>                         mods: -                  line 48
+                  val        t            type: <inferred>                         mods: -                  line 49
+                Scope: block 'catch' (level 4)
+                  param      e            type: Exception                          mods: -                  line 49
+                    Scope: block 'block' (level 5)
+                      (no symbols)
+        Scope: function-params 'later' (level 2)
+          (no symbols)
+            Scope: block 'block' (level 3)
+              val        w            type: <inferred>                         mods: -                  line 57
+              val        q            type: <inferred>                         mods: -                  line 58
+=====================================================
+Semantic errors: 0, warnings: 0
+
+================ Abstract Syntax Tree ================
+Program [line 1]
+  DeclList
+    VarDecl (name/op: 'PI') [val] : Double [line 3]
+      FloatLiteral = 3 [line 3]
+    VarDecl (name/op: 'counter') [var] [line 4]
+      IntLiteral = 0 [line 4]
+    ClassDecl (name/op: 'Person') [line 6]
+      DeclList
+        VarDecl (name/op: 'tag') [val] [line 7]
+          Ident (name/op: 'nick') [line 7]
+        FunDecl (name/op: 'greet') : String [line 8]
+          ParamList [line 8]
+            Param (name/op: 'greeting') : String [line 8]
+          Block [line 8]
+            StmtList
+              VarDecl (name/op: 'msg') [val] [line 9]
+                Ident (name/op: 'greeting') [line 9]
+              ReturnStmt [line 10]
+                Ident (name/op: 'msg') [line 10]
+        FunDecl (name/op: 'birthday') [line 12]
+          ParamList [line 12]
+          Block [line 12]
+            StmtList
+              ExprStmt [line 13]
+                AssignStmt (name/op: '=') [line 13]
+                  Ident (name/op: 'age') [line 13]
+                  BinaryExpr (name/op: '+') [line 13]
+                    Ident (name/op: 'age') [line 13]
+                    IntLiteral = 1 [line 13]
+              ExprStmt [line 14]
+                CallExpr [line 14]
+                  Ident (name/op: 'helper') [line 14]
+        FunDecl (name/op: 'helper') [line 16]
+          ParamList [line 16]
+          Block [line 16]
+            StmtList
+    InterfaceDecl (name/op: 'Shape') [line 20]
+      DeclList
+        FunDecl (name/op: 'area') : Double [line 21]
+          ParamList [line 21]
+    ObjectDecl (name/op: 'Logger') [line 24]
+      DeclList
+        FunDecl (name/op: 'log') [line 25]
+          ParamList [line 25]
+            Param (name/op: 'm') : String [line 25]
+          Block [line 25]
+            StmtList
+              ExprStmt [line 26]
+                CallExpr [line 26]
+                  Ident (name/op: 'println') [line 26]
+                  ArgList
+                    Ident (name/op: 'm') [line 26]
+    FunDecl (name/op: 'add') : Int [line 30]
+      ParamList [line 30]
+        Param (name/op: 'a') : Int [line 30]
+        Param (name/op: 'b') : Int [line 30]
+      Block [line 30]
+        StmtList
+          VarDecl (name/op: 'sum') [val] [line 31]
+            BinaryExpr (name/op: '+') [line 31]
+              Ident (name/op: 'a') [line 31]
+              Ident (name/op: 'b') [line 31]
+          ReturnStmt [line 32]
+            Ident (name/op: 'sum') [line 32]
+    FunDecl (name/op: 'add') : Double [line 35]
+      ParamList [line 35]
+        Param (name/op: 'a') : Double [line 35]
+        Param (name/op: 'b') : Double [line 35]
+      Block [line 35]
+        StmtList
+          ReturnStmt [line 36]
+            BinaryExpr (name/op: '+') [line 36]
+              Ident (name/op: 'a') [line 36]
+              Ident (name/op: 'b') [line 36]
+    FunDecl (name/op: 'main') [line 39]
+      ParamList [line 39]
+      Block [line 39]
+        StmtList
+          VarDecl (name/op: 'x') [val] : Int [line 40]
+            IntLiteral = 5 [line 40]
+          VarDecl (name/op: 'y') [var] [line 41]
+            CallExpr [line 41]
+              Ident (name/op: 'add') [line 41]
+              ArgList
+                Ident (name/op: 'x') [line 41]
+                IntLiteral = 2 [line 41]
+          ForStmt (name/op: 'i') [line 42]
+            BinaryExpr (name/op: '..') [line 42]
+              IntLiteral = 1 [line 42]
+              IntLiteral = 10 [line 42]
+            Block [line 42]
+              StmtList
+                VarDecl (name/op: 'sq') [val] [line 43]
+                  BinaryExpr (name/op: '*') [line 43]
+                    Ident (name/op: 'i') [line 43]
+                    Ident (name/op: 'i') [line 43]
+                ExprStmt [line 44]
+                  AssignStmt (name/op: '=') [line 44]
+                    Ident (name/op: 'y') [line 44]
+                    BinaryExpr (name/op: '+') [line 44]
+                      Ident (name/op: 'y') [line 44]
+                      Ident (name/op: 'sq') [line 44]
+          ExprStmt [line 46]
+            TryStmt [line 46]
+              Block [line 46]
+                StmtList
+                  VarDecl (name/op: 'z') [var] [line 47]
+                    IntLiteral = 3 [line 47]
+                  VarDecl (name/op: 't') [val] [line 48]
+                    IntLiteral = 1 [line 48]
+              StmtList
+                CatchClause (name/op: 'e') : Exception [line 49]
+                  Block [line 49]
+                    StmtList
+                      ExprStmt [line 50]
+                        CallExpr [line 50]
+                          Ident (name/op: 'println') [line 50]
+                          ArgList
+                            Ident (name/op: 'e') [line 50]
+          ExprStmt [line 52]
+            CallExpr [line 52]
+              Ident (name/op: 'later') [line 52]
+    FunDecl (name/op: 'later') [line 55]
+      ParamList [line 55]
+      Block [line 55]
+        StmtList
+          VarDecl (name/op: 'w') [val] [line 56]
+            IntLiteral = 1 [line 56]
+          VarDecl (name/op: 'q') [val] [line 57]
+            Ident (name/op: 'w') [line 57]
+
+================ 3-Address Code (IR) ================
+# --- GLOBAL DECLARATIONS ---
+	ASSIGN PI, 3
+	ASSIGN counter, 0
+
+# --- MAIN FUNCTION ---
+main:
+	ASSIGN x, 5
+	PARAM x
+	PARAM 2
+	CALL add, 2, t5
+	ASSIGN y, t5
+	ASSIGN t6, 10
+	ASSIGN i, 1
+L0:
+	LE t7, i, t6
+	JUMPF L2, t7
+	MUL t8, i, i
+	ASSIGN sq, t8
+	ADD t9, y, sq
+	ASSIGN y, t9
+L1:
+	ADD t10, i, 1
+	ASSIGN i, t10
+	JUMP L0
+L2:
+	ASSIGN z, 3
+	ASSIGN t, 1
+	CALL later, 0, t11
+	HALT
+
+# --- OTHER FUNCTIONS ---
+greet:
+	ASSIGN this, ARG0
+	ASSIGN greeting, ARG1
+	ASSIGN msg, greeting
+	RETURN msg
+birthday:
+	ASSIGN this, ARG0
+	INDEX_LOAD t0, this, 1
+	ADD t1, t0, 1
+	INDEX_STORE this, 1, t1
+	PARAM this
+	CALL helper, 1, t2
+	RETURN
+helper:
+	ASSIGN this, ARG0
+	RETURN
+area:
+	ASSIGN this, ARG0
+	RETURN
+log:
+	ASSIGN this, ARG0
+	ASSIGN m, ARG1
+	PRINT m
+	RETURN
+add:
+	ASSIGN a, ARG0
+	ASSIGN b, ARG1
+	ADD t3, a, b
+	ASSIGN sum, t3
+	RETURN sum
+add:
+	ASSIGN a, ARG0
+	ASSIGN b, ARG1
+	ADD t4, a, b
+	RETURN t4
+later:
+	ASSIGN w, 1
+	ASSIGN q, w
+	RETURN

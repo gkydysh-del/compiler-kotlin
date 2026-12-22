@@ -1,0 +1,29 @@
+# --- GLOBAL DECLARATIONS ---
+
+# --- MAIN FUNCTION ---
+main:
+	ASSIGN x, 0
+	ASSIGN t1, 3
+	ASSIGN i, 1
+L0:
+	LE t2, i, t1
+	JUMPF L2, t2
+	PARAM x
+	PARAM i
+	CALL sum, 2, t3
+	ASSIGN x, t3
+	PRINT x
+L1:
+	ADD t4, i, 1
+	ASSIGN i, t4
+	JUMP L0
+L2:
+	PRINT ""Hello, World!""
+	HALT
+
+# --- OTHER FUNCTIONS ---
+sum:
+	ASSIGN a, ARG0
+	ASSIGN b, ARG1
+	ADD t0, a, b
+	RETURN t0
